@@ -1,5 +1,9 @@
+import type { Channel, Message } from "discord.js";
+import type { AntamClient } from "../../../../core";
+import type { GetDiscordImportedFunctionType } from "../../../../discordjs/imported";
 import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "messageContent",
@@ -32,10 +36,35 @@ export default new AntamFunction({
     "predicateChannelByIDOrObj",
   ],
   transpile(ctx, [chnl, msg]) {
-    return this.success(
-      ctx,
-      ArgType.String,
-      `(f$findMessageByID(${this.code.reserved("client")}, f$findChannel(${this.code.reserved("client")}, channel => f$predicateChannelByIDOrObj(channel, ${chnl.code} || ${this.code.reserved("discord")}.channel)), ${msg.code})?.content ?? ${this.code.reserved("discord")}.message?.content ?? "")`,
+    const code = this.code.fn<
+      [
+        GetDiscordImportedFunctionType<"findMessageByID">,
+        GetDiscordImportedFunctionType<"findChannel">,
+        GetGlobalImportedFunctionType<"predicateChannelByIDOrObj">,
+        AntamClient,
+        Channel | string | null,
+        Message | string,
+        string,
+      ]
+    >(
+      [
+        "f$findMessageByID",
+        "f$findChannel",
+        "f$predicateChannelByIDOrObj",
+        this.code.reserved("client"),
+        `${chnl.code} || ${this.code.reserved("discord")}.channel`,
+        msg.code,
+        `${this.code.reserved("discord")}.message?.content ?? ""`,
+      ],
+      (findMessageByID, findChannel, predicate, client, channel, message, fallback) =>
+        findMessageByID(
+          client,
+          findChannel(client, (candidate) =>
+            predicate(candidate, channel as Channel | string),
+          ) as Channel,
+          message,
+        )?.content ?? fallback,
     );
+    return this.success(ctx, ArgType.String, code);
   },
 });

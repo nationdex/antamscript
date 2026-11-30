@@ -1,5 +1,9 @@
+import type { Guild } from "discord.js";
+import type { AntamClient } from "../../../../core";
+import type { GetDiscordImportedFunctionType } from "../../../../discordjs/imported";
 import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "guildMembersCount",
@@ -20,10 +24,24 @@ export default new AntamFunction({
   ],
   importFunctions: [...getDiscordImportedFunctions("findGuild"), "predicateGuildByIDOrObj"],
   transpile(ctx, [guild]) {
-    return this.success(
-      ctx,
-      ArgType.Snowflake,
-      `(f$findGuild(${this.code.reserved("client")}, guild => f$predicateGuildByIDOrObj(${guild.code} || ${this.code.reserved("discord")}.guild))?.members.cache.size ?? 0)`,
+    const code = this.code.fn<
+      [
+        GetDiscordImportedFunctionType<"findGuild">,
+        GetGlobalImportedFunctionType<"predicateGuildByIDOrObj">,
+        AntamClient,
+        Guild | string | null,
+      ]
+    >(
+      [
+        "f$findGuild",
+        "f$predicateGuildByIDOrObj",
+        this.code.reserved("client"),
+        `${guild.code} || ${this.code.reserved("discord")}.guild`,
+      ],
+      (findGuild, predicate, client, guild) =>
+        findGuild(client, (candidate) => predicate(candidate, guild as Guild | string))?.members
+          .cache.size ?? 0,
     );
+    return this.success(ctx, ArgType.Snowflake, code);
   },
 });

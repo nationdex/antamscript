@@ -77,3 +77,6 @@ export function getGlobalImportedFunctions(...names: GlobalFunctionsNames[]) {
   }
   return functions;
 }
+
+export type GetGlobalImportedFunctionType<Name extends GlobalFunctionsNames> =
+  (typeof GlobalImportedFunctions)[Name];

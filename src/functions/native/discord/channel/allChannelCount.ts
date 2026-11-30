@@ -1,3 +1,4 @@
+import { AntamClient } from "../../../../core";
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
@@ -7,6 +8,10 @@ export default new AntamFunction({
   type: FunctionType.Getter,
   output: ArgType.Number,
   transpile(ctx) {
-    return this.success(ctx, ArgType.Number, `${this.code.reserved("client")}.channels.cache.size`);
+    const code = this.code.fn<AntamClient>(
+      [this.code.reserved("client")],
+      (client) => client.channels.cache.size,
+    );
+    return this.success(ctx, ArgType.Number, code);
   },
 });

@@ -1,5 +1,7 @@
 import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
+type MessageArgs = [number | undefined, number | undefined, string[]];
+
 export default new AntamFunction({
   name: "message",
   description: "Returns all command arguments or one argument by zero-based index",
@@ -27,10 +29,15 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [index, endIndex]) {
-    return this.success(
-      ctx,
-      ArgType.String,
-      `( typeof ${index.variable} == "number" ? (typeof ${endIndex.variable} == "number" ? ${this.code.reserved("discord")}.args.slice(${index.variable}, ${endIndex.variable}).join(" ") : ${this.code.reserved("discord")}.args[${index.variable}]) : ${this.code.reserved("discord")}.args.join(" "))`,
+    const code = this.code.fn<MessageArgs>(
+      [index.variable, endIndex.variable, `${this.code.reserved("discord")}.args`],
+      (start, end, args) =>
+        typeof start === "number"
+          ? typeof end === "number"
+            ? args.slice(start, end).join(" ")
+            : args[start]
+          : args.join(" "),
     );
+    return this.success(ctx, ArgType.String, code);
   },
 });

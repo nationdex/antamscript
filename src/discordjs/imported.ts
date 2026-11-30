@@ -102,3 +102,6 @@ export function getDiscordImportedFunctions(...names: (keyof typeof ImportedDisc
   }
   return functions;
 }
+
+export type GetDiscordImportedFunctionType<Name extends keyof typeof ImportedDiscordFunctions> =
+  (typeof ImportedDiscordFunctions)[Name];

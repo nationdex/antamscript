@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import * as DiscordJS from "discord.js";
-import { AntamClient, Context, FileReader, FunctionManager, Scope } from "../src/index";
 import { Transpiler } from "../src/core/Transpiler";
+import { AntamClient, Context, FileReader, FunctionManager, Scope } from "../src/index";
 
 describe("AntamClient", () => {
   it("creates a bot instance and registers the requested native event listener", async () => {
@@ -118,6 +118,30 @@ describe("AntamClient", () => {
       }),
       "hello world|world",
     );
+  });
+
+  it("waits for the sendMessage helper before completing", async () => {
+    FunctionManager.loadNative();
+    const channelID = "12345678901234567";
+    const channel = { id: channelID } as import("discord.js").Channel;
+    const client = {
+      channels: {
+        cache: new DiscordJS.Collection([[channelID, channel]]),
+      },
+    } as AntamClient;
+    const ctx = new Context({ scope: Scope.globalScope() });
+    let sendFinished = false;
+    ctx.discordContainer.send = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      sendFinished = true;
+      return null;
+    };
+    const result = await Transpiler.transpile(`$sendMessage[${channelID};hello;false]`, {
+      terminator: "$ctx.content",
+    });
+
+    await result.run({ ctx, client });
+    assert.equal(sendFinished, true);
   });
 
   it("evaluates runtime AntamScript strings through Transpiler data", async () => {

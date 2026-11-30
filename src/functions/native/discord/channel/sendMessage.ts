@@ -1,5 +1,10 @@
+import type { Channel } from "discord.js";
+import type { AntamClient } from "../../../../core";
+import type { GetDiscordImportedFunctionType } from "../../../../discordjs/imported";
 import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
+import type { Context } from "../../../../structure";
 import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "sendMessage",
@@ -40,7 +45,48 @@ export default new AntamFunction({
     "predicateChannelByIDOrObj",
   ],
   async transpile(ctx, [chnlID, content, returnMessage]) {
-    const code = `await f$sendMessage(${this.code.reserved("context")}, f$findChannel(${this.code.reserved("client")}, channel => f$predicateChannelByIDOrObj(channel, ${chnlID.variable}||null)), ${content.code}, ${returnMessage.code})`;
+    const call = this.code.fn<
+      [
+        Context,
+        GetDiscordImportedFunctionType<"sendMessage">,
+        GetDiscordImportedFunctionType<"findChannel">,
+        GetGlobalImportedFunctionType<"predicateChannelByIDOrObj">,
+        AntamClient,
+        Channel | string | null,
+        string,
+        boolean | undefined,
+      ]
+    >(
+      [
+        this.code.reserved("context"),
+        "f$sendMessage",
+        "f$findChannel",
+        "f$predicateChannelByIDOrObj",
+        this.code.reserved("client"),
+        `${chnlID.variable}||null`,
+        content.code,
+        returnMessage.code,
+      ],
+      (
+        context,
+        sendMessage,
+        findChannel,
+        predicate,
+        client,
+        channel,
+        messageContent,
+        shouldReturnMessage,
+      ) =>
+        sendMessage(
+          context,
+          findChannel(client, (candidate) =>
+            predicate(candidate, channel as Channel | string),
+          ) as Channel,
+          messageContent,
+          shouldReturnMessage,
+        ),
+    );
+    const code = `await ${call}`;
     return this.success(ctx, [ArgType.Message, "void"], code);
   },
 });

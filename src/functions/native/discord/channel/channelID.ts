@@ -1,5 +1,11 @@
-import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
+import { Channel } from "discord.js";
+import { AntamClient } from "../../../../core";
+import {
+  getDiscordImportedFunctions,
+  GetDiscordImportedFunctionType,
+} from "../../../../discordjs/imported";
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "channelID",
@@ -20,10 +26,24 @@ export default new AntamFunction({
   ],
   importFunctions: [...getDiscordImportedFunctions("findChannel"), "predicateChannelByNameOrObj"],
   transpile(ctx, [name]) {
-    return this.success(
-      ctx,
-      ArgType.Snowflake,
-      `(f$findChannel(${this.code.reserved("client")}, channel => f$predicateChannelByNameOrObj(channel, ${name.code} || ${this.code.reserved("discord")}.channel))?.id ?? null)`,
+    const code = this.code.fn<
+      [
+        GetDiscordImportedFunctionType<"findChannel">,
+        GetGlobalImportedFunctionType<"predicateChannelByNameOrObj">,
+        AntamClient,
+        Channel,
+      ]
+    >(
+      [
+        "f$findChannel",
+        "f$predicateChannelByNameOrObj",
+        this.code.reserved("client"),
+        `${name.code} ?? ${this.code.reserved("discord")}.channel`,
+      ],
+      (f, predicate, client, chnl) => {
+        return f(client, (channel) => predicate(channel, chnl))?.id ?? null;
+      },
     );
+    return this.success(ctx, ArgType.Snowflake, code);
   },
 });
