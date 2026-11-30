@@ -59,6 +59,10 @@ function fixMinifiedCode(code: string, fixAgain = true): string {
       match: ";performance.now();",
       replacement: ";",
     },
+    {
+      match: "=(performance.now(),",
+      replacement: "=(",
+    },
 
     // convert all nested type class casts like Number(Number("123")) to Number("123")
     {
