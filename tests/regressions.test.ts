@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 import * as DiscordJS from "discord.js";
 import {
@@ -111,6 +113,18 @@ FunctionManager.add(
     },
   }),
 );
+FunctionManager.add(
+  new AntamFunction({
+    name: "testModuleImport",
+    description: "Test importing a Node.js module",
+    type: FunctionType.Getter,
+    output: ArgType.String,
+    importModule: ["node:path"],
+    transpile(ctx) {
+      return this.success(ctx, ArgType.String, 'mod_node_path.basename("/a/b")');
+    },
+  }),
+);
 
 async function execute(source: string, options: { minify?: boolean } = {}) {
   const result = await Transpiler.transpile(source, {
@@ -209,9 +223,30 @@ describe("runtime regressions", () => {
   it("generates valid string literals, including empty and escaped strings", () => {
     assert.equal(Code.stringLiteral('""'), '""');
     assert.equal(Code.stringLiteral('"hello\\nworld"'), '"hello\\nworld"');
+    assert.equal(
+      Code.fn<{ author: { id: string } }>(["discord.message"], (msg) => msg.author.id),
+      "((msg) => msg.author.id)(discord.message)",
+    );
     assert.equal(Code.parenthesize("a + b"), "(a + b)");
     assert.equal(Code.propertyAccess("object", "a-b"), '(object)["a-b"]');
     assert.equal(Code.callExpression("fn", ["a", "b"]), "(fn)(a, b)");
+  });
+
+  it("reads, writes, appends, checks, and deletes files relative to the working directory", async () => {
+    const directory = mkdtempSync(join(process.cwd(), ".antamscript-files-"));
+    const directoryPath = relative(process.cwd(), directory).replace(/\\/g, "/");
+    const filePath = `${directoryPath}/example.txt`;
+
+    try {
+      assert.equal(await execute(`$writeFile[${filePath};hello]`), "");
+      assert.equal(await execute(`$appendFile[${filePath}; world]`), "");
+      assert.equal(await execute(`$readFile[${filePath}]`), "hello world");
+      assert.equal(await execute(`$fileExists[${filePath}]`), "true");
+      assert.equal(await execute(`$deleteFile[${filePath}]`), "");
+      assert.equal(await execute(`$fileExists[${filePath}]`), "false");
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it("validates argument types during transpilation", async () => {
@@ -397,6 +432,15 @@ describe("runtime regressions", () => {
 
   it("passes raw argument source as a string without transpiling it", async () => {
     assert.equal(await execute("$testRaw[$lower[RAW]]"), "$lower[RAW]");
+  });
+
+  it("imports modules declared by native functions into the generated scope", async () => {
+    const result = await Transpiler.transpile("$testModuleImport", {
+      terminator: "$ctx.content",
+    });
+
+    assert.match(result.code, /var mod_node_path = require\("node:path"\);/);
+    assert.equal(await result.run({ ctx: new Context({ scope: Scope.globalScope() }) }), "b");
   });
 
   it("parses condition arguments and emits typed comparisons", async () => {

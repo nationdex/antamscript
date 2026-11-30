@@ -40,6 +40,7 @@ export interface IAntamFunction<T extends [...IArg[]]> {
   output: FunctionOutputType;
 
   importFunctions?: ([string, Function] | GlobalFunctionsNames)[];
+  importModule?: ([string, Function] | string)[];
 
   /**
    * If `undefined`, function has no brackets.
@@ -91,5 +92,15 @@ export class AntamFunction<T extends [...IArg[]] = IArg[]> {
             })(),
       ) ?? []
     );
+  }
+
+  public get importModules(): [string, string][] {
+    let modules: [string, string][] = [];
+    let askedFor = this.data.importModule ?? [];
+    for (const mod of askedFor) {
+      if (typeof mod === "string") modules.push([mod, `require("${mod}")`]);
+      else modules.push([mod[0], `(${mod[0].toString()})`]);
+    }
+    return modules;
   }
 }

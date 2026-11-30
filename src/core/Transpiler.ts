@@ -27,6 +27,9 @@ import {
   Parser,
 } from "./Parser";
 import { PartialDiscordContext } from "../discordjs/typings";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 
 export interface ITranspilerOptions {
   scopeData?: {
@@ -113,6 +116,8 @@ export class Transpiler {
         `async (${D}) => {`,
         ...bindings,
         `const startTime = performance.now();`,
+        `const container = {};`,
+        ctx.scope.scopeModules(),
         ctx.scope.scopeFunctions(),
         res.code,
         `${Code.reservedNames.context}.content = ${Code.reservedNames.context}.content.trim();`,

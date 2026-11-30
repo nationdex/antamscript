@@ -1,3 +1,5 @@
+import { Code } from "./Code";
+
 export interface IScopeConstructor {
   name: string;
 }
@@ -15,6 +17,7 @@ export class Scope {
   public name: string;
 
   public functions = new Map<string, string>();
+  public modules = new Map<string, string>();
   public variableIDs = {
     var: {} as Record<string, number>,
     let: {} as Record<string, number>,
@@ -34,6 +37,15 @@ export class Scope {
   scopeFunctions(): string {
     return Array.from(this.functions.entries())
       .map(([name, f]) => `const f$${name} = ${f};`)
+      .join("\n");
+  }
+  scopeModules(): string {
+    const modules = Array.from(this.modules.entries());
+    return modules
+      .map(([id, mod]) => {
+        const name = `mod_${id.replace(/[^A-Za-z0-9_$]/g, "_")}`;
+        return `var ${name} = ${mod};`;
+      })
       .join("\n");
   }
 
@@ -89,6 +101,9 @@ export class Scope {
     });
     this.functions.forEach((f, name) => {
       scope.addFunction(name, f);
+    });
+    this.modules.forEach((mod, name) => {
+      scope.modules.set(name, mod);
     });
     if (cloneEnv)
       for (const [key, value] of Object.entries(this.#environment)) {

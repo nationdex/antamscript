@@ -165,6 +165,7 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
 
   public async execute(ctx: Context): Promise<Return> {
     this.fn.importFunctions.forEach(([name, f]) => ctx.scope.addFunction(name, f));
+    this.fn.importModules.forEach(([name, mod]) => ctx.scope.modules.set(name, mod));
     const resolved = await this.resolveArgs(ctx);
     if (!resolved.success) return resolved;
     return this.fn.transpile.call(this, ctx, resolved.value as UnwrapArgs<T>);

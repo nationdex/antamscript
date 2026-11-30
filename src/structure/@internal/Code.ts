@@ -1,5 +1,5 @@
 import { Parser } from "../../core/Parser";
-import { TranspiledResultRunData } from "../../core/Transpiler";
+type FunctionArgs<T> = T extends readonly unknown[] ? T : [T];
 
 // biome-ignore lint/complexity/noStaticOnlyClass: Code is the static code-generation API.
 export class Code {
@@ -32,6 +32,10 @@ export class Code {
     return `${Code.parenthesize(callee)}(${args.join(", ")})`;
   }
 
+  static fn<T>(args: string[], fn: (...args: FunctionArgs<T>) => unknown): string {
+    return Code.callExpression(fn.toString(), args);
+  }
+
   static binaryExpression(lhs: string, operator: string, rhs: string): string {
     return `${Code.parenthesize(lhs)} ${operator} ${Code.parenthesize(rhs)}`;
   }
@@ -50,6 +54,10 @@ export class Code {
       methodAccess,
       args?.map((arg) => (arg.string ? Code.stringLiteral(arg.value) : arg.value)),
     );
+  }
+
+  static module(id: string) {
+    return `mod_${id.replace(/[^a-zA-Z0-9_]/g, "_")}`;
   }
 
   static stringLiteral(value: string) {
