@@ -1,3 +1,4 @@
+import type { TranspiledResultRunData } from "../../../../core/Transpiler";
 import {
   AllowedArgTypePreset,
   AntamFunction,
@@ -5,7 +6,6 @@ import {
   FunctionFlags,
   FunctionType,
 } from "../../../../structure";
-import type { TranspiledResultRunData } from "../../../../core/Transpiler";
 
 export default new AntamFunction({
   name: "jsEval",
@@ -37,10 +37,12 @@ export default new AntamFunction({
     ],
   ],
   transpile(ctx, [code]) {
-    return this.success(
-      ctx,
-      ArgType.Unknown,
-      `f$jsEval(${this.code.joinArguments(code.code)}, ${this.code.reserved("data")})`,
+    const call = this.code.fn<
+      [(code: string, data: TranspiledResultRunData) => unknown, string, TranspiledResultRunData]
+    >(
+      ["f$jsEval", this.code.joinArguments(code.code), this.code.reserved("data")],
+      (evaluate, source, data) => evaluate(source, data),
     );
+    return this.success(ctx, ArgType.Unknown, call);
   },
 });

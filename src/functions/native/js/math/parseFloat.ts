@@ -18,6 +18,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.Number, `parseFloat(${value.code})`);
+    const code = this.code.fn<unknown>([value.code], (value) => parseFloat(value as string));
+    return this.success(ctx, ArgType.Number, code);
   },
 });

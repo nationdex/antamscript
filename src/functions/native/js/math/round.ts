@@ -18,6 +18,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.Number, `Math.round(${value.code})`);
+    const code = this.code.fn<number>([value.code], (value) => Math.round(value));
+    return this.success(ctx, ArgType.Number, code);
   },
 });

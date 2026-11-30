@@ -29,10 +29,11 @@ export default new AntamFunction({
     ],
   ],
   transpile(ctx, [text]) {
-    return this.success(
-      ctx,
-      ArgType.Number,
-      `f$argCount(${text.variable} ?? ${this.code.reserved("discord")}.args)`,
+    const code = this.code.fn<
+      [(text: string | string[] | undefined) => number, string | undefined, string[] | undefined]
+    >(["f$argCount", text.variable, `${this.code.reserved("discord")}.args`], (count, text, args) =>
+      count(text ?? args),
     );
+    return this.success(ctx, ArgType.Number, code);
   },
 });

@@ -414,6 +414,21 @@ describe("runtime regressions", () => {
     );
   });
 
+  it("runs the Code.fn-backed JavaScript helpers", async () => {
+    assert.equal(await execute("$parseFloat[1.25]"), "1.25");
+    assert.equal(await execute("$parseInt[12;10]"), "12");
+    assert.equal(await execute("$checkContains[hello world;world]"), "true");
+    assert.equal(await execute("$reverseText[abc]"), "cba");
+    assert.equal(await execute("$replace[hello world;world;Antam]"), "hello Antam");
+    assert.equal(await execute('$jsonLoad[data;{"key":"value"}]$jsonKeys[data]'), '["key"]');
+    assert.equal(await execute("$not[false]"), "true");
+    assert.equal(await execute("$and[true;true]"), "true");
+    assert.equal(await execute("$or[false;true]"), "true");
+    const transpiled = await execute("$transpile[false;$add[1;2]]");
+    assert.equal(typeof transpiled, "string");
+    assert.match(String(transpiled), /async/);
+  });
+
   it("normalizes typed boolean arguments before function execution", async () => {
     const result = Number(await execute("$random[1;2;false]"));
     assert.ok(Number.isInteger(result));

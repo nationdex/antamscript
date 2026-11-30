@@ -1,10 +1,4 @@
-import {
-  AntamFunction,
-  ArgType,
-  AllowedArgTypePreset,
-  Code,
-  FunctionType,
-} from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "log",
@@ -25,7 +19,7 @@ export default new AntamFunction({
   ],
 
   transpile(ctx, [value]) {
-    let code = `console.log(...${value.code})`;
+    const code = this.code.fn<[unknown[]]>([value.code], (values) => console.log(...values));
     return this.success(ctx, "void", code);
   },
 });

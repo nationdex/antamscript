@@ -1,4 +1,4 @@
-import { AntamFunction, ArgType, AllowedArgTypePreset, FunctionType } from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "replace",
@@ -37,7 +37,10 @@ export default new AntamFunction({
   ],
 
   transpile(ctx, [str, search, replacement]) {
-    let code = `${str.code}.replace(${search.code}, ${replacement.code})`;
+    const code = this.code.fn<[string, string, string]>(
+      [str.code, search.code, replacement.code],
+      (text, search, replacement) => text.replace(search, replacement),
+    );
     return this.success(ctx, ArgType.String, code);
   },
 });

@@ -1,4 +1,4 @@
-import { AntamFunction, ArgType, AllowedArgTypePreset, FunctionType } from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "typeof",
@@ -38,6 +38,10 @@ export default new AntamFunction({
     ],
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.String, `f$typeOf(${value.code})`);
+    const code = this.code.fn<[(value: unknown) => string, unknown]>(
+      ["f$typeOf", value.code],
+      (typeOf, value) => typeOf(value),
+    );
+    return this.success(ctx, ArgType.String, code);
   },
 });

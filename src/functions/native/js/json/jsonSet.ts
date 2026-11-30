@@ -30,7 +30,10 @@ export default new AntamFunction({
     ],
   ],
   transpile(ctx, [args]) {
-    const code = `f$jsonSet(${this.code.reserved("context")}.scope, ${args.variable})`;
+    const code = this.code.fn<[(scope: Scope, args: string[]) => unknown, Scope, string[]]>(
+      ["f$jsonSet", `${this.code.reserved("context")}.scope`, args.variable],
+      (setJSON, scope, values) => setJSON(scope, values),
+    );
     return this.success(ctx, "void", code);
   },
 });

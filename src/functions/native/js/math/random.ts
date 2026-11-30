@@ -1,4 +1,5 @@
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "random",
@@ -38,7 +39,16 @@ export default new AntamFunction({
 
   importFunctions: ["random"],
   transpile(ctx, [min, max, decimals]) {
-    const code = `f$random(${min.code} || undefined, ${max.code} || undefined, ${decimals.code} || undefined)`;
+    const code = this.code.fn<
+      [
+        GetGlobalImportedFunctionType<"random">,
+        number | undefined,
+        number | undefined,
+        boolean | undefined,
+      ]
+    >(["f$random", min.code, max.code, decimals.code], (random, min, max, decimals) =>
+      random(min || undefined, max || undefined, decimals || undefined),
+    );
     return this.success(ctx, ArgType.Number, code);
   },
 });

@@ -41,8 +41,14 @@ export default new AntamFunction({
     ],
   ],
   transpile(ctx, [length, characters]) {
-    const chars = `String(${characters.code} ?? "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")`;
-    const code = `f$randomString(${chars}, ${length.code})`;
+    const code = this.code.fn<
+      [(chars: string, length: number) => string, string | undefined, number]
+    >(["f$randomString", characters.code, length.code], (randomString, chars, length) =>
+      randomString(
+        String(chars ?? "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"),
+        length,
+      ),
+    );
     return this.success(ctx, ArgType.String, code);
   },
 });

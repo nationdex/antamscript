@@ -18,6 +18,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.String, `String(${value.code})`);
+    const code = this.code.fn<unknown>([value.code], (value) => String(value));
+    return this.success(ctx, ArgType.String, code);
   },
 });

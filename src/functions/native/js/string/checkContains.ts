@@ -1,4 +1,4 @@
-import { AntamFunction, ArgType, AllowedArgTypePreset, FunctionType } from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "checkContains",
@@ -27,9 +27,10 @@ export default new AntamFunction({
       save: false,
     },
   ],
-
   transpile(ctx, [str, matches]) {
-    let code = `${matches.code}.some((match) => ${str.code}.includes(match))`;
+    const code = this.code.fn<[string[], string]>([matches.code, str.code], (values, text) =>
+      values.some((match) => text.includes(match)),
+    );
     return this.success(ctx, ArgType.Boolean, code);
   },
 });

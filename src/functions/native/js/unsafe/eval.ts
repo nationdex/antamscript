@@ -5,6 +5,7 @@ import {
   FunctionFlags,
   FunctionType,
 } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "eval",
@@ -28,10 +29,15 @@ export default new AntamFunction({
 
   importFunctions: ["eval"],
   transpile(ctx, [code]) {
-    return this.success(
-      ctx,
-      ArgType.Unknown,
-      `await f$eval(${code.code}, ${this.code.reserved("data")}, false)`,
+    const call = this.code.fn<
+      [
+        GetGlobalImportedFunctionType<"eval">,
+        string,
+        Parameters<GetGlobalImportedFunctionType<"eval">>[1],
+      ]
+    >(["f$eval", code.code, this.code.reserved("data")], (evaluate, source, data) =>
+      evaluate(source, data, false),
     );
+    return this.success(ctx, ArgType.Unknown, `await ${call}`);
   },
 });

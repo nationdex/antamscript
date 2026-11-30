@@ -19,7 +19,10 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [conditions]) {
-    const code = `${conditions.code}?.some((c) => Boolean(c)) ?? false`;
-    return this.success(ctx, ArgType.Boolean, `(${code})`);
+    const code = this.code.fn<[unknown[]]>(
+      [conditions.code],
+      (conditions) => conditions?.some((condition) => Boolean(condition)) ?? false,
+    );
+    return this.success(ctx, ArgType.Boolean, code);
   },
 });

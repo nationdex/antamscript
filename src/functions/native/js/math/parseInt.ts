@@ -27,7 +27,10 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value, radix]) {
-    const code = `parseInt(${value.code}, ${radix.code} || 10)`;
+    const code = this.code.fn<[unknown, number | undefined]>(
+      [value.code, radix.code],
+      (value, radix) => parseInt(value as string, radix || 10),
+    );
     return this.success(ctx, ArgType.Number, code);
   },
 });

@@ -1,10 +1,4 @@
-import {
-  AllowedArgTypePreset,
-  AntamFunction,
-  ArgType,
-  Code,
-  FunctionType,
-} from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "jsonAssign",
@@ -44,7 +38,11 @@ export default new AntamFunction({
 
   importFunctions: [["jsonAssign", (json: object, objs: object[]) => Object.assign(json, ...objs)]],
   transpile(ctx, [variable, other, objects]) {
-    const code = `${this.code.setEnvironment(other.code, `f$jsonAssign(${this.code.getEnvironment(variable.code)} || {}, ${objects.code})`)}`;
+    const assigned = this.code.fn<[(json: object, objects: object[]) => object, object, object[]]>(
+      ["f$jsonAssign", `${this.code.getEnvironment(variable.code)} || {}`, objects.code],
+      (assign, json, values) => assign(json, values),
+    );
+    const code = this.code.setEnvironment(other.code, assigned);
     return this.success(ctx, "void", code);
   },
 });

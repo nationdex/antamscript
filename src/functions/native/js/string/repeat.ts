@@ -27,6 +27,9 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [text, amount]) {
-    return this.success(ctx, ArgType.String, `${text.code}.repeat(Math.floor(${amount.code}))`);
+    const code = this.code.fn<[string, number]>([text.code, amount.code], (text, amount) =>
+      text.repeat(Math.floor(amount)),
+    );
+    return this.success(ctx, ArgType.String, code);
   },
 });

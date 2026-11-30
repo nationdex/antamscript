@@ -17,6 +17,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.Number, `Math.floor(${value.code})`);
+    const code = this.code.fn<number>([value.code], (value) => Math.floor(value));
+    return this.success(ctx, ArgType.Number, code);
   },
 });

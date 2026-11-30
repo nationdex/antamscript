@@ -1,4 +1,4 @@
-import { AntamFunction, ArgType, AllowedArgTypePreset, FunctionType } from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "toLowerCase",
@@ -20,7 +20,9 @@ export default new AntamFunction({
   ],
 
   transpile(ctx, [values]) {
-    let code = `${this.code.joinArguments(values.code)}.toLowerCase()`;
+    const code = this.code.fn<string>([this.code.joinArguments(values.code)], (value) =>
+      value.toLowerCase(),
+    );
     return this.success(ctx, ArgType.String, code);
   },
 });

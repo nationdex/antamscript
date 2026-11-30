@@ -19,6 +19,10 @@ export default new AntamFunction({
   ],
   transpile(ctx) {
     const args = this.resolveArgsFrom(0);
-    return this.success(ctx, ArgType.Number, `Math.min(${args.map((arg) => arg.code).join(", ")})`);
+    const code = this.code.fn<number[]>(
+      args.map((arg) => arg.code),
+      (...values) => Math.min(...values),
+    );
+    return this.success(ctx, ArgType.Number, code);
   },
 });

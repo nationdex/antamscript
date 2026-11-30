@@ -1,4 +1,5 @@
-import { AntamFunction, ArgType, AllowedArgTypePreset, FunctionType } from "../../../../structure";
+import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
+import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "randomText",
@@ -20,7 +21,10 @@ export default new AntamFunction({
 
   importFunctions: ["pickFromArray"],
   transpile(ctx, [choices]) {
-    const code = `f$pickFromArray(${choices.code})`;
+    const code = this.code.fn<[GetGlobalImportedFunctionType<"pickFromArray">, unknown[]]>(
+      ["f$pickFromArray", choices.code],
+      (pickFromArray, choices) => pickFromArray(choices),
+    );
     return this.success(ctx, ArgType.String, code);
   },
 });

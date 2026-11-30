@@ -18,6 +18,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [value]) {
-    return this.success(ctx, ArgType.Number, `Math.abs(${value.code})`);
+    const code = this.code.fn<number>([value.code], (value) => Math.abs(value));
+    return this.success(ctx, ArgType.Number, code);
   },
 });

@@ -19,7 +19,10 @@ export default new AntamFunction({
   ],
 
   transpile(ctx, [variable]) {
-    const code = `(Object.keys(${this.code.getEnvironment(variable.code)}) || [])`;
+    const code = this.code.fn<unknown>(
+      [this.code.getEnvironment(variable.code)],
+      (value) => Object.keys(value as object) || [],
+    );
     return this.successJSON(
       ctx,
       {

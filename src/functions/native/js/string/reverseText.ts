@@ -19,6 +19,7 @@ export default new AntamFunction({
     },
   ],
   transpile(ctx, [text]) {
-    return this.success(ctx, ArgType.String, `Array.from(${text.code}).reverse().join("")`);
+    const code = this.code.fn<string>([text.code], (text) => Array.from(text).reverse().join(""));
+    return this.success(ctx, ArgType.String, code);
   },
 });

@@ -1,10 +1,4 @@
-import {
-  AllowedArgTypePreset,
-  AntamFunction,
-  ArgType,
-  Code,
-  FunctionType,
-} from "../../../../structure";
+import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
   name: "isJSON",
@@ -23,10 +17,12 @@ export default new AntamFunction({
       save: false,
     },
   ],
-
   importFunctions: ["isValidJSON"],
   transpile(ctx, [json]) {
-    const code = `f$isValidJSON(${json.code})`;
+    const code = this.code.fn<[(json: string) => boolean, unknown]>(
+      ["f$isValidJSON", json.code],
+      (isValidJSON, json) => isValidJSON(json as string),
+    );
 
     return this.success(ctx, ArgType.Boolean, code);
   },
