@@ -2,7 +2,8 @@
 import fn0 from "./bot";
 import fn1 from "./botCount";
 import fn2 from "./botID";
-import fn3 from "./ping";
-import fn4 from "./uptime";
+import fn3 from "./botInvite";
+import fn4 from "./ping";
+import fn5 from "./uptime";
 
-export default [fn0, fn1, fn2, fn3, fn4];
+export default [fn0, fn1, fn2, fn3, fn4, fn5];

@@ -5,5 +5,6 @@ import fn2 from "./guildCount";
 import fn3 from "./guildID";
 import fn4 from "./guildMemberCount";
 import fn5 from "./guildName";
+import fn6 from "./randomGuildId";
 
-export default [fn0, fn1, fn2, fn3, fn4, fn5];
+export default [fn0, fn1, fn2, fn3, fn4, fn5, fn6];

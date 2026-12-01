@@ -27,6 +27,15 @@ export const ImportedDiscordFunctions = {
         ) || null
       : null;
   },
+  fetchMessage: async (
+    channel: Channel | null,
+    idOrMessage: string | Message | null | undefined,
+  ) => {
+    if (!idOrMessage) return null;
+    if (typeof idOrMessage !== "string") return idOrMessage;
+    if (!channel?.isTextBased() || !("messages" in channel)) return null;
+    return channel.messages.fetch(idOrMessage);
+  },
 
   findChannel: (client: AntamClient, predicate: (channel: Channel) => boolean) => {
     return client.channels.cache.find(predicate) || null;

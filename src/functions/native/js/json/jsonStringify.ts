@@ -33,6 +33,7 @@ export default new AntamFunction({
       {
         space: spaces.code == "undefined" ? undefined : (spaces.code as any),
         json: this.code.getEnvironment(variable.code),
+        stringify: true,
       },
       ArgType.Json,
     );

@@ -32,7 +32,10 @@ export class Code {
     return `${Code.parenthesize(callee)}(${args.join(", ")})`;
   }
 
-  static fn<T>(args: string[], fn: (...args: FunctionArgs<T>) => unknown): string {
+  static fn<T>(
+    args: string[],
+    fn: (...args: FunctionArgs<T>) => unknown | Promise<unknown>,
+  ): string {
     return Code.callExpression(fn.toString(), args);
   }
 

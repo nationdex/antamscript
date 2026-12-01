@@ -7,5 +7,6 @@ import fn4 from "./jsonLoad";
 import fn5 from "./jsonSet";
 import fn6 from "./jsonStringify";
 import fn7 from "./jsonValues";
+import fn8 from "./parseJSON";
 
-export default [fn0, fn1, fn2, fn3, fn4, fn5, fn6, fn7];
+export default [fn0, fn1, fn2, fn3, fn4, fn5, fn6, fn7, fn8];

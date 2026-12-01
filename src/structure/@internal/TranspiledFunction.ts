@@ -213,18 +213,26 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
 
   public successJSON(
     ctx: Context,
-    value: { json: Record<string, unknown> | string; space?: number },
+    value: {
+      json: Record<string, unknown> | string;
+      space?: number;
+      stringify?: boolean;
+    },
     valueType?: FunctionOutputType,
   ) {
     ctx.scope.addFunction(
-      "successJSON",
+      "successStrJSON",
       `(o, spaces) => { let objOrArray = (str) => /^\\[[\\s\\S]*\\]$/.test(str) || /^\\{[\\s\\S]*\\}$/.test(str); let str = JSON.stringify(o, (key, val) => (typeof val === "bigint" ? val.toString() : val), spaces); return !objOrArray(str) ? JSON.parse(str) /*! types :sob: */ : str; }`,
+    );
+    ctx.scope.addFunction(
+      "successJSON",
+      `(o) => { try { const parse = JSON.parse(o); return typeof parse == "object" && parse !== null ? parse : o; } catch { return o; } }`,
     );
     return this.success(
       ctx,
       valueType ?? ArgType.Json,
       typeof value.json == "string"
-        ? `f$successJSON(${value.json}, ${value.space}) `
+        ? `f$${value.stringify ? "successStrJSON" : "successJSON"}(${value.json}, ${value.space}) `
         : JSON.stringify(
             value.json,
             (key, val) => (typeof val === "bigint" ? val.toString() : val),

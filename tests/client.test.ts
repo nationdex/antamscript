@@ -144,6 +144,112 @@ describe("AntamClient", () => {
     assert.equal(sendFinished, true);
   });
 
+  it("fetches and mutates Discord messages through native functions", async () => {
+    FunctionManager.loadNative();
+    const channelID = "12345678901234567";
+    const messageID = "23456789012345678";
+    const calls: string[] = [];
+    const message = {
+      id: messageID,
+      edit: async (content: string) => {
+        calls.push(`edit:${content}`);
+        return message;
+      },
+      delete: async () => {
+        calls.push("delete");
+        return message;
+      },
+      react: async (emoji: string) => {
+        calls.push(`react:${emoji}`);
+      },
+    } as import("discord.js").Message;
+    const channel = {
+      id: channelID,
+      isTextBased: () => true,
+      messages: {
+        fetch: async (id: string) => {
+          assert.equal(id, messageID);
+          calls.push("fetch");
+          return message;
+        },
+      },
+    } as import("discord.js").Channel;
+    const client = {
+      channels: {
+        cache: new DiscordJS.Collection([[channelID, channel]]),
+      },
+    } as AntamClient;
+    const discord = { channel, message };
+    const ctx = new Context({ scope: Scope.globalScope() });
+
+    for (const code of [
+      `$fetchMessage[${channelID};${messageID}]`,
+      `$editMessage[;${messageID};updated]`,
+      "$deleteMessage[]",
+      `$addReaction[${channelID};${messageID};👍]`,
+    ]) {
+      const result = await Transpiler.transpile(code, { terminator: "$ctx.content" });
+      await result.run({ ctx, client, discord });
+    }
+
+    assert.deepEqual(calls, ["fetch", "fetch", "edit:updated", "delete", "fetch", "react:👍"]);
+  });
+
+  it("resolves user names, cached IDs, and bot invite URLs", async () => {
+    FunctionManager.loadNative();
+    const userID = "34567890123456789";
+    const guildID = "45678901234567890";
+    const channelID = "56789012345678901";
+    const otherChannelID = "67890123456789012";
+    const user = {
+      id: userID,
+      username: "alice",
+      tag: "alice#1234",
+    } as import("discord.js").User;
+    const channel = { id: channelID } as import("discord.js").Channel;
+    const otherChannel = { id: otherChannelID } as import("discord.js").Channel;
+    const guild = {
+      id: guildID,
+      channels: {
+        cache: new DiscordJS.Collection([[channelID, channel]]),
+      },
+    } as import("discord.js").Guild;
+    const client = {
+      users: { cache: new DiscordJS.Collection([[userID, user]]) },
+      guilds: { cache: new DiscordJS.Collection([[guildID, guild]]) },
+      channels: {
+        cache: new DiscordJS.Collection([
+          [channelID, channel],
+          [otherChannelID, otherChannel],
+        ]),
+      },
+      generateInvite: (options: { scopes: readonly string[] }) => {
+        assert.deepEqual(options.scopes, ["bot", "applications.commands"]);
+        return "https://discord.com/oauth2/authorize?client_id=bot";
+      },
+    } as AntamClient;
+    const discord = { message: { author: user }, user, guild, channel };
+    const run = async (code: string) => {
+      const result = await Transpiler.transpile(code, { terminator: "$ctx.content" });
+      return result.run({ ctx: new Context({ scope: Scope.globalScope() }), client, discord });
+    };
+
+    assert.equal(await run(`$username[${userID}]`), "alice");
+    assert.equal(await run(`$usertag[${userID}]`), "alice#1234");
+    assert.equal(await run("$username"), "alice");
+    assert.equal(await run("$usertag"), "alice#1234");
+    assert.equal(await run("$userTag"), "alice#1234");
+    assert.equal(await run("$randomUserId"), userID);
+    assert.equal(await run("$randomuserId"), userID);
+    assert.equal(await run("$randomGuildId"), guildID);
+    assert.equal(await run("$randomGuildid"), guildID);
+    assert.equal(await run(`$randomChannelId[${guildID}]`), channelID);
+    assert.deepEqual(JSON.parse(String(await run("$channelIds"))), [channelID, otherChannelID]);
+    assert.deepEqual(JSON.parse(String(await run(`$guildChannelIds[${guildID}]`))), [channelID]);
+    assert.deepEqual(JSON.parse(String(await run("$guildChannelIds"))), [channelID]);
+    assert.equal(await run("$botInvite"), "https://discord.com/oauth2/authorize?client_id=bot");
+  });
+
   it("evaluates runtime AntamScript strings through Transpiler data", async () => {
     FunctionManager.loadNative();
     const result = await Transpiler.transpile("$eval[$get[script]]", {
