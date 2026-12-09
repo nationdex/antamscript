@@ -7,6 +7,7 @@ type ImportedFunction = (typeof ImportedDiscordFunctions)[keyof typeof ImportedD
 
 export const ImportedDiscordFunctions = {
   findChannelByID: (client: AntamClient, idOrChannel: string | Channel) => {
+    if (!idOrChannel) return null;
     return (
       client.channels.cache.get(typeof idOrChannel === "string" ? idOrChannel : idOrChannel.id) ||
       null
@@ -89,15 +90,28 @@ export const ImportedDiscordFunctions = {
   sendMessage: async (
     ctx: Context,
     channel: Sendable,
-    content: string,
-    returnMessage: boolean = true,
+    content?: string,
+    returnMessageID: boolean = false,
   ) => {
     if (!channel) return ctx.customError("Channel not found");
-    return ctx.discordContainer.send<Message>(channel, content).then((message) => {
-      if (returnMessage) {
-        return message ?? null;
+    if (
+      "isTextBased" in channel &&
+      typeof channel.isTextBased === "function" &&
+      !channel.isTextBased()
+    ) {
+      return ctx.customError("Channel is not text-based");
+    }
+
+    // @ts-expect-error will be defined at transpilation
+    let fn = discord$sendMessage as (
+      channel: Sendable,
+      content?: string,
+    ) => Promise<Message | null>;
+    return fn(channel, content).then((message: Message | null) => {
+      if (returnMessageID) {
+        return message?.id ?? undefined;
       }
-      return null;
+      return undefined;
     });
   },
 } as const;

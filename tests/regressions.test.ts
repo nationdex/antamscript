@@ -315,6 +315,30 @@ describe("runtime regressions", () => {
     assert.ok(result.parsed.fns.has("usersCount"));
   });
 
+  it("builds Discord embeds with common embed setters", async () => {
+    const result = await Transpiler.transpile(
+      "$title[Title]$description[Description]$color[#ff00aa]$author[Author;https://example.com;https://example.com/icon.png]$footer[Footer;https://example.com/footer.png]$image[https://example.com/image.png]$thumbnail[https://example.com/thumb.png]$field[Field;Value;true]$url[https://example.com]$timestamp[]",
+      { terminator: "container.embeds" },
+    );
+    const embeds = (await result.run({
+      ctx: new Context({ scope: Scope.globalScope() }),
+    })) as DiscordJS.EmbedBuilder[];
+    const embed = embeds[0]?.toJSON();
+
+    assert.equal(embed?.title, "Title");
+    assert.equal(embed?.description, "Description");
+    assert.equal(embed?.color, 0xff00aa);
+    assert.equal(embed?.author?.name, "Author");
+    assert.equal(embed?.footer?.text, "Footer");
+    assert.equal(embed?.image?.url, "https://example.com/image.png");
+    assert.equal(embed?.thumbnail?.url, "https://example.com/thumb.png");
+    assert.equal(embed?.fields[0]?.name, "Field");
+    assert.equal(embed?.fields[0]?.value, "Value");
+    assert.equal(embed?.fields[0]?.inline, true);
+    assert.equal(embed?.url, "https://example.com");
+    assert.ok(embed?.timestamp);
+  });
+
   it("finds users and guild members by ID, mention, and username", async () => {
     const user = {
       id: "12345678901234567",

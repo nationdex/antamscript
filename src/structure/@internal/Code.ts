@@ -74,7 +74,7 @@ export class Code {
   static contextContent = {
     _: `${Code.reservedNames.context}["content"]` as const,
     append(s: string, plain = true) {
-      return `${this._} += ${plain ? Code.stringLiteral(s) : s} ?? ""`;
+      return `${this._} += ${plain ? Code.stringLiteral(s) : s} ?? "";`;
     },
     appendExpr(code: string): string {
       return this.append(Code.parenthesize(code), false);

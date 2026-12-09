@@ -1,6 +1,7 @@
 import { EmbedBuilder } from "discord.js";
 import { DiscordEventHandler } from "../../discordjs/DiscordEventHandler";
 import { Context, Scope } from "../../structure";
+import { writeFileSync } from "fs";
 
 export default new DiscordEventHandler({
   name: "messageCreate",

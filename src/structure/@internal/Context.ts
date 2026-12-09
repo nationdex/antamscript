@@ -1,4 +1,4 @@
-import { Container } from "../../discordjs/Container";
+// import { Container } from "../../discordjs/Container";
 import { Scope } from "./Scope";
 import { AntamError, ErrorType, type GetErrorArgs } from "../antam/AntamError";
 
@@ -11,10 +11,16 @@ export class Context {
 
   #returned: unknown;
   public content: string = "";
-  public discordContainer = new Container(this);
+  // public discordContainer = new Container(this);
+  public discordContainerFunctions: boolean = false;
 
   constructor(data: IContext) {
     this.scope = data.scope == "global" ? Scope.globalScope() : data.scope;
+  }
+
+  public flagDiscordContainerFunctions() {
+    this.discordContainerFunctions = true;
+    return this;
   }
 
   public return(value: unknown) {

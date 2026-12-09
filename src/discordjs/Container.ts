@@ -1,100 +1,159 @@
-import {
-  BaseChannel,
-  Channel,
-  EmbedBuilder,
-  Message,
-  MessageFlags,
-  MessageReplyOptions,
-  TextChannel,
-  User,
-} from "discord.js";
-import { Context } from "../structure";
+import { Channel, EmbedBuilder, MessageFlags, MessageReplyOptions, TextChannel } from "discord.js";
+
+import { Code } from "../structure";
 import { Sendable } from "./typings";
 
-export class Container {
-  // message data
-  public embeds = new Array<EmbedBuilder>();
-  public channel?: Channel;
-  // flags
-  public edit = false;
-  public silent = false;
+export type DiscordContainer = Partial<{
+  embeds: EmbedBuilder[];
+  content: string;
 
-  public deleteIn?: number;
+  deleteIn: number;
+  edit: boolean;
 
-  constructor(public ctx: Context) {}
+  channel: Channel;
+  silent: boolean;
+}>;
 
-  public async send<T = unknown>(obj: Sendable, content?: string): Promise<T | null> {
+type Tail<T extends any[]> = T extends [any, ...infer R] ? R : [];
+
+type ContainerFunctionMap = {
+  reset: (ctx: ContainerFunctionContext) => void;
+
+  getOptions: <T = MessageReplyOptions>(ctx: ContainerFunctionContext, content?: string) => T;
+
+  isValidMessage: (ctx: ContainerFunctionContext, options: MessageReplyOptions) => boolean;
+
+  embed: (ctx: ContainerFunctionContext, index: number) => EmbedBuilder;
+
+  content: (ctx: ContainerFunctionContext, value?: string) => string | undefined;
+
+  sendMessage: <T>(
+    ctx: ContainerFunctionContext,
+    obj: Sendable,
+    content?: string,
+  ) => Promise<T | null>;
+};
+
+type ContainerFunctionContext = {
+  container: DiscordContainer;
+  djs: typeof import("discord.js");
+
+  cfns: {
+    [K in keyof ContainerFunctionMap]: K extends "getOptions"
+      ? <T = MessageReplyOptions>(content?: string) => T
+      : (...args: Tail<Parameters<ContainerFunctionMap[K]>>) => ReturnType<ContainerFunctionMap[K]>;
+  };
+};
+
+export const containerFunctions = {
+  reset: ({ container }) => {
+    container.content = "";
+    container.embeds = [];
+
+    container.deleteIn = undefined;
+    container.edit = undefined;
+    container.channel = undefined;
+    container.silent = false;
+  },
+
+  getOptions: <T = MessageReplyOptions>(
+    { container, djs }: ContainerFunctionContext,
+    content?: string,
+  ): T => {
+    const flags = new Array<MessageFlags>();
+
+    if (container.silent) {
+      flags.push(djs.MessageFlags.SuppressNotifications);
+    }
+
+    const resolvedContent = content ?? container.content;
+
+    return {
+      flags: flags.length === 0 ? undefined : flags,
+      content: resolvedContent?.trim() ? resolvedContent : undefined,
+      embeds: container.embeds ?? [],
+    } as T;
+  },
+
+  isValidMessage: ({}, options: MessageReplyOptions) => {
+    return !!options.content?.trim() || !!options.embeds?.length;
+  },
+
+  embed: ({ container, djs }, index: number) => {
+    if (!container.embeds) container.embeds = [];
+    return (container.embeds[index] ??= new djs.EmbedBuilder());
+  },
+
+  content: ({ container }, value?: string) => {
+    container.content = value || undefined;
+    return container.content;
+  },
+
+  sendMessage: async <T>(
+    { container, cfns, djs }: ContainerFunctionContext,
+    obj: Sendable,
+    content?: string,
+  ): Promise<T | null> => {
+    if (content !== undefined) {
+      container.content = content || undefined;
+    }
+
     let res: Promise<unknown>;
-    const options = this.getOptions<any>(content);
 
-    if (!this.isValidMessage(options)) {
+    const options = cfns.getOptions<MessageReplyOptions>();
+
+    if (!cfns.isValidMessage(options)) {
+      cfns.reset();
       return null;
     }
 
-    if (this.channel && this.channel.isTextBased()) {
-      res = (this.channel as TextChannel).send(options);
-    } else if (obj instanceof Message) {
-      res = this.edit ? obj.edit(options) : (obj.channel as TextChannel).send(options);
-    } else if (obj instanceof BaseChannel && obj.isTextBased()) {
+    if (container.channel && container.channel.isTextBased()) {
+      res = (container.channel as TextChannel).send(options);
+    } else if (obj instanceof djs.Message) {
+      res = container.edit ? obj.edit(options as any) : (obj.channel as TextChannel).send(options);
+    } else if (obj instanceof djs.BaseChannel && obj.isTextBased()) {
       res = (obj as TextChannel).send(options);
-    } else if (obj instanceof User) {
+    } else if (obj instanceof djs.User) {
       res = obj.send(options);
+    } else if (
+      obj &&
+      typeof (obj as { send?: unknown }).send === "function" &&
+      (typeof (obj as { isTextBased?: unknown }).isTextBased !== "function" ||
+        (obj as { isTextBased: () => boolean }).isTextBased())
+    ) {
+      res = (obj as TextChannel).send(options);
     } else {
       res = Promise.resolve(null);
     }
 
     const result = (await res.catch(() => {})) as T;
 
-    if (this.deleteIn && result instanceof Message) {
+    if (container.deleteIn && result instanceof djs.Message) {
       setTimeout(() => {
         result.delete().catch(() => {});
-      }, this.deleteIn);
+      }, container.deleteIn);
     }
 
-    this.reset();
+    cfns.reset();
+
     return result;
-  }
+  },
+} satisfies ContainerFunctionMap;
 
-  public isValidMessage(options: MessageReplyOptions) {
-    return !!options.content?.trim() || !!options.embeds?.length;
-  }
+export type GetDiscordContainerFunctionType<Name extends keyof ContainerFunctionMap> =
+  ContainerFunctionContext["cfns"][Name];
 
-  public embed(index: number) {
-    return (this.embeds[index] ??= new EmbedBuilder());
-  }
-
-  public reset() {
-    delete this.channel;
-    delete this.deleteIn;
-
-    this.content = "";
-    this.edit = false;
-    this.silent = false;
-
-    this.embeds.length = 0;
-  }
-
-  public getOptions<T>(content?: string): T {
-    const flags = new Array<MessageFlags>();
-    if (this.silent) flags.push(MessageFlags.SuppressNotifications);
-
-    return (
-      content
-        ? {
-            content,
-          }
-        : {
-            flags: flags.length === 0 ? undefined : flags,
-            content: this.content?.trim() || null,
-            embeds: this.embeds,
-          }
-    ) as T;
-  }
-
-  get content() {
-    return this.ctx.content;
-  }
-  set content(value: string) {
-    this.ctx.content = value;
-  }
-}
+export const discordContainerFunctionsCode = Object.entries(containerFunctions)
+  .map(([name, fn]) => {
+    return fn
+      .toString()
+      .replace(
+        /^(async\s*)?\(\s*\{[^}]*\}\s*(?:,\s*)?/,
+        (_, asyncPrefix, comma) => `${asyncPrefix ?? ""}function discord$${name}(`,
+      )
+      .replace(/^\(/, `function discord$${name}(`)
+      .replace(/\)\s*=>/, ")")
+      .replaceAll("djs.", Code.module("discord.js") + ".")
+      .replaceAll("cfns.", "discord$");
+  })
+  .join("\n");

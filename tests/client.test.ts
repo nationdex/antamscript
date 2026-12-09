@@ -123,25 +123,80 @@ describe("AntamClient", () => {
   it("waits for the sendMessage helper before completing", async () => {
     FunctionManager.loadNative();
     const channelID = "12345678901234567";
-    const channel = { id: channelID } as import("discord.js").Channel;
+    const sentPayloads: Record<string, unknown>[] = [];
+    let sendFinished = false;
+    const channel = {
+      id: channelID,
+      isTextBased: () => true,
+      send: async (options: Record<string, unknown>) => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        sendFinished = true;
+        sentPayloads.push(options);
+        return { id: "99988877766655544" };
+      },
+    } as unknown as import("discord.js").Channel;
     const client = {
       channels: {
         cache: new DiscordJS.Collection([[channelID, channel]]),
       },
     } as AntamClient;
-    const ctx = new Context({ scope: Scope.globalScope() });
-    let sendFinished = false;
-    ctx.discordContainer.send = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      sendFinished = true;
-      return null;
-    };
-    const result = await Transpiler.transpile(`$sendMessage[${channelID};hello;false]`, {
+
+    const omitted = await Transpiler.transpile(`$sendMessage[${channelID};hello]`, {
       terminator: "$ctx.content",
     });
-
-    await result.run({ ctx, client });
+    assert.equal(
+      await omitted.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      "",
+    );
     assert.equal(sendFinished, true);
+    assert.equal(sentPayloads[0]?.content, "hello");
+
+    const returned = await Transpiler.transpile(`$channelSendMessage[${channelID};world;true]`, {
+      terminator: "$ctx.content",
+    });
+    assert.equal(
+      await returned.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      "99988877766655544",
+    );
+    assert.equal(sentPayloads[1]?.content, "world");
+
+    const withEmbed = await Transpiler.transpile(
+      `$title[Embed Title] $sendMessage[${channelID};with embed]`,
+      { terminator: "$ctx.content" },
+    );
+    assert.equal(
+      await withEmbed.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      "",
+    );
+    assert.equal(sentPayloads[2]?.content, "with embed");
+    assert.equal(sentPayloads[2]?.embeds?.length, 1);
+    assert.equal(sentPayloads[2]?.embeds?.[0]?.data?.title, "Embed Title");
+
+    const embedOnly = await Transpiler.transpile(`$title[Only Embed] $sendMessage[${channelID}]`, {
+      terminator: "$ctx.content",
+    });
+    assert.equal(
+      await embedOnly.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      "",
+    );
+    assert.equal(sentPayloads[3]?.content, undefined);
+    assert.equal(sentPayloads[3]?.embeds?.length, 1);
+    assert.equal(sentPayloads[3]?.embeds?.[0]?.data?.title, "Only Embed");
+
+    const nonTextChannelID = "22345678901234567";
+    const nonTextChannel = {
+      id: nonTextChannelID,
+      isTextBased: () => false,
+    } as unknown as import("discord.js").Channel;
+    client.channels.cache.set(nonTextChannelID, nonTextChannel);
+
+    const nonText = await Transpiler.transpile(`$sendMessage[${nonTextChannelID};nope]`, {
+      terminator: "$ctx.content",
+    });
+    await assert.rejects(
+      () => nonText.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      { message: /Channel is not text-based/ },
+    );
   });
 
   it("fetches and mutates Discord messages through native functions", async () => {

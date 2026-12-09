@@ -4,23 +4,22 @@ import type { GetDiscordImportedFunctionType } from "../../../../discordjs/impor
 import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
 import type { Context } from "../../../../structure";
 import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
-import type { GetGlobalImportedFunctionType } from "../../../imported";
 
 export default new AntamFunction({
   name: "sendMessage",
   aliases: ["channelSendMessage"],
   description: "Sends a message to a channel",
   type: FunctionType.Getter,
-  output: [ArgType.Message, "void"],
+  output: [ArgType.Message, ArgType.Snowflake, "void"],
   brackets: true,
   args: [
     {
-      name: "channel",
+      name: "channel ID",
       description: "The channel to send this message to",
       required: true,
       type: ArgType.Channel,
       rest: false,
-      save: true,
+      save: false,
       allow: [ArgType.Channel, ArgType.Snowflake],
     },
     {
@@ -32,61 +31,57 @@ export default new AntamFunction({
       allow: AllowedArgTypePreset.String,
     },
     {
-      name: "return message",
-      description: "Whether to return the newly sent message",
+      name: "return message ID",
+      description: "Whether to return the message id of the newly sent message",
       rest: false,
       type: ArgType.Boolean,
       allow: AllowedArgTypePreset.Boolean,
       save: false,
     },
   ],
-  importFunctions: [
-    ...getDiscordImportedFunctions("findChannel", "sendMessage"),
-    "predicateChannelByIDOrObj",
-  ],
-  async transpile(ctx, [chnlID, content, returnMessage]) {
+  importFunctions: getDiscordImportedFunctions("findChannelByID", "sendMessage"),
+  async transpile(ctx, [chnlID, content, returnMessageID]) {
+    ctx.flagDiscordContainerFunctions();
     const call = this.code.fn<
       [
         Context,
         GetDiscordImportedFunctionType<"sendMessage">,
-        GetDiscordImportedFunctionType<"findChannel">,
-        GetGlobalImportedFunctionType<"predicateChannelByIDOrObj">,
+        GetDiscordImportedFunctionType<"findChannelByID">,
         AntamClient,
-        Channel | string | null,
-        string,
+        Channel | string | null | undefined,
+        string | undefined,
         boolean | undefined,
       ]
     >(
       [
         this.code.reserved("context"),
         "f$sendMessage",
-        "f$findChannel",
-        "f$predicateChannelByIDOrObj",
+        "f$findChannelByID",
         this.code.reserved("client"),
-        `${chnlID.variable}||null`,
+        chnlID.code,
         content.code,
-        returnMessage.code,
+        returnMessageID.code,
       ],
       (
         context,
         sendMessage,
-        findChannel,
-        predicate,
+        findChannelByID,
         client,
         channel,
         messageContent,
-        shouldReturnMessage,
-      ) =>
-        sendMessage(
+        shouldReturnMessageID,
+      ) => {
+        const resolvedChannel =
+          typeof channel === "string" ? findChannelByID(client, channel) : (channel ?? null);
+        return sendMessage(
           context,
-          findChannel(client, (candidate) =>
-            predicate(candidate, channel as Channel | string),
-          ) as Channel,
+          resolvedChannel as Channel,
           messageContent,
-          shouldReturnMessage,
-        ),
+          shouldReturnMessageID,
+        );
+      },
     );
     const code = `await ${call}`;
-    return this.success(ctx, [ArgType.Message, "void"], code);
+    return this.success(ctx, [ArgType.Message, ArgType.Snowflake, "void"], code);
   },
 });

@@ -28,6 +28,7 @@ import {
 } from "./Parser";
 import { PartialDiscordContext } from "../discordjs/typings";
 import { createRequire } from "node:module";
+import { discordContainerFunctionsCode } from "../discordjs/Container";
 
 const require = createRequire(import.meta.url);
 
@@ -112,12 +113,15 @@ export class Transpiler {
         ([name, key]) => `const ${name} = ${D}.${key};`,
       );
 
+      if (res.requestDiscordContainer) ctx.scope.modules.set("discord.js", 'require("discord.js")');
+
       transpiledCode = [
         `async (${D}) => {`,
         ...bindings,
         `const startTime = performance.now();`,
-        `const container = {};`,
         ctx.scope.scopeModules(),
+        `const container = {};`,
+        res.requestDiscordContainer ? discordContainerFunctionsCode : "",
         ctx.scope.scopeFunctions(),
         res.code,
         `${Code.reservedNames.context}.content = ${Code.reservedNames.context}.content.trim();`,
@@ -175,10 +179,16 @@ export class Transpiler {
     parsed: ParsedResult,
     ctx: Context,
     top = true,
-  ): Promise<{ code: string; ctx: Context; fromData: Set<string> }> {
+  ): Promise<{
+    code: string;
+    ctx: Context;
+    fromData: Set<string>;
+    requestDiscordContainer: boolean;
+  }> {
     const fromData = new Set<string>();
     if (top) fromData.add(Code.reservedNames.context);
     const body: string[] = [];
+    let requestDiscordContainer = false;
 
     for (const node of parsed.ast) {
       if (node.type === "text") {
@@ -196,6 +206,7 @@ export class Transpiler {
 
         const ret = await fn.execute(ctx);
         if (!ret.success && !ret.return) throw ret.value;
+        if (ctx.discordContainerFunctions) requestDiscordContainer = true;
 
         const statements = [...pre, ...fn.declarations];
 
@@ -217,7 +228,7 @@ export class Transpiler {
         if (!silent) throw error;
       }
     }
-    return { code: body.join("\n"), ctx, fromData };
+    return { code: body.join("\n"), ctx, fromData, requestDiscordContainer };
   }
 
   /** Compiles one argument (a list of text/function nodes) into a JS expression. */
