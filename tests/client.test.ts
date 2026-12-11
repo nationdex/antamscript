@@ -10,13 +10,15 @@ import { AntamClient, Context, FileReader, FunctionManager, Scope } from "../src
 describe("AntamClient", () => {
   it("creates a bot instance and registers the requested native event listener", async () => {
     const client = new AntamClient({
-      events: ["clientReady", "messageCreate"],
+      events: ["clientReady", "interactionCreate", "messageCreate"],
       intents: ["Guilds", "GuildMessages"],
       prefixes: ["$add[5;10]"],
     });
     assert.equal(client.events.has("AntamScriptNative", "clientReady"), true);
+    assert.equal(client.events.has("AntamScriptNative", "interactionCreate"), true);
     assert.equal(client.events.has("AntamScriptNative", "messageCreate"), true);
     assert.equal(client.listenerCount("clientReady"), 1);
+    assert.equal(client.listenerCount("interactionCreate"), 1);
     assert.equal(client.listenerCount("messageCreate"), 1);
     assert.equal(client.commands.count, 0);
 
@@ -38,6 +40,106 @@ describe("AntamClient", () => {
     assert.equal(client.commands.count, 1);
     assert.equal(client.commands.get("clientReady")[0]?.name, "test-command");
     client.destroy();
+  });
+
+  it("sends embed containers from message and component commands", async () => {
+    const messageClient = new AntamClient({
+      events: ["messageCreate"],
+      intents: ["Guilds", "GuildMessages"],
+      prefixes: ["!"],
+    });
+    const sentMessages: Record<string, unknown>[] = [];
+    const channel = {
+      isDMBased: () => false,
+      isSendable: () => true,
+      send: async (options: Record<string, unknown>) => {
+        sentMessages.push(options);
+      },
+    } as unknown as DiscordJS.Channel;
+    await messageClient.commands.add({
+      type: "messageCreate",
+      name: "embed",
+      code: "$title[Message embed]",
+    });
+
+    const messageListener = messageClient.listeners("messageCreate")[0] as (
+      message: DiscordJS.Message,
+    ) => Promise<void>;
+    await messageListener({
+      content: "!embed",
+      author: { bot: false },
+      guild: null,
+      channel,
+    } as unknown as DiscordJS.Message);
+
+    assert.equal(sentMessages.length, 1);
+    const sentEmbed = (sentMessages[0]?.embeds as DiscordJS.EmbedBuilder[] | undefined)?.[0];
+    assert.equal(sentEmbed?.data.title, "Message embed");
+    messageClient.destroy();
+
+    const interactionClient = new AntamClient({
+      events: ["interactionCreate"],
+      intents: ["Guilds"],
+    });
+    const replies: Record<string, unknown>[] = [];
+    let acknowledged = false;
+    await interactionClient.commands.add({
+      type: "interactionCreate",
+      name: "test-button",
+      code: "$title[Button embed]",
+    });
+    const interactionListener = interactionClient.listeners("interactionCreate")[0] as (
+      interaction: DiscordJS.Interaction,
+    ) => Promise<void>;
+
+    await interactionListener({
+      customId: "test-button",
+      user: { bot: false },
+      message: {},
+      guild: null,
+      channel: null,
+      isMessageComponent: () => true,
+      isAnySelectMenu: () => false,
+      deferUpdate: async () => {
+        acknowledged = true;
+      },
+      followUp: async (options: Record<string, unknown>) => {
+        replies.push(options);
+      },
+    } as unknown as DiscordJS.Interaction);
+
+    assert.equal(acknowledged, true);
+    assert.equal(replies.length, 1);
+    const buttonEmbed = (replies[0]?.embeds as DiscordJS.EmbedBuilder[] | undefined)?.[0];
+    assert.equal(buttonEmbed?.data.title, "Button embed");
+
+    await interactionListener({
+      isMessageComponent: () => false,
+    } as unknown as DiscordJS.Interaction);
+    assert.equal(replies.length, 1);
+
+    await interactionClient.commands.add({
+      type: "interactionCreate",
+      name: "test-menu",
+      code: "$message[0]",
+    });
+    const menuReplies: Record<string, unknown>[] = [];
+    await interactionListener({
+      customId: "test-menu",
+      user: { bot: false },
+      message: {},
+      guild: null,
+      channel: null,
+      values: ["selected"],
+      isMessageComponent: () => true,
+      isAnySelectMenu: () => true,
+      deferUpdate: async () => {},
+      followUp: async (options: Record<string, unknown>) => {
+        menuReplies.push(options);
+      },
+    } as unknown as DiscordJS.Interaction);
+    assert.equal(menuReplies[0]?.content, "selected");
+    interactionClient.destroy();
   });
 
   it("waits for prefix initialization before matching messages", async () => {

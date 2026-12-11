@@ -1,7 +1,10 @@
 import { EmbedBuilder } from "discord.js";
 import { DiscordEventHandler } from "../../discordjs/DiscordEventHandler";
+import {
+  getDiscordContainerMessageOptions,
+  hasDiscordContainerMessage,
+} from "../../discordjs/Container";
 import { Context, Scope } from "../../structure";
-import { writeFileSync } from "fs";
 
 export default new DiscordEventHandler({
   name: "messageCreate",
@@ -45,7 +48,7 @@ export default new DiscordEventHandler({
         continue;
       }
       try {
-        let result = (await transpiled.run({
+        const result = (await transpiled.run({
           ctx: ctx,
           client: this,
           command: command,
@@ -57,8 +60,13 @@ export default new DiscordEventHandler({
             args: args,
           },
         })) as Context;
-        if (result.content && result.content.length > 0) {
-          await message.channel.send(result.content);
+        const options = getDiscordContainerMessageOptions(result.discordContainer, result.content);
+        if (hasDiscordContainerMessage(options)) {
+          const channel = result.discordContainer?.channel ?? message.channel;
+          if (!channel.isSendable()) {
+            throw new Error("Command response channel is not sendable.");
+          }
+          await channel.send(options);
         }
       } catch (err: any) {
         if (message.channel.isSendable()) {

@@ -120,7 +120,9 @@ export class Transpiler {
         ...bindings,
         `const startTime = performance.now();`,
         ctx.scope.scopeModules(),
-        `const container = {};`,
+        res.requestDiscordContainer
+          ? `const container = ${Code.reserved("context")}.discordContainer ?? {}; ${Code.reserved("context")}.discordContainer = container;`
+          : "const container = {};",
         res.requestDiscordContainer ? discordContainerFunctionsCode : "",
         ctx.scope.scopeFunctions(),
         res.code,

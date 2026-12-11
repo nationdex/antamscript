@@ -1,4 +1,5 @@
 // import { Container } from "../../discordjs/Container";
+import type { DiscordContainer } from "../../discordjs/Container";
 import { Scope } from "./Scope";
 import { AntamError, ErrorType, type GetErrorArgs } from "../antam/AntamError";
 
@@ -11,6 +12,7 @@ export class Context {
 
   #returned: unknown;
   public content: string = "";
+  public discordContainer?: DiscordContainer;
   // public discordContainer = new Container(this);
   public discordContainerFunctions: boolean = false;
 

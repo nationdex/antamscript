@@ -14,6 +14,29 @@ export type DiscordContainer = Partial<{
   silent: boolean;
 }>;
 
+export type DiscordContainerMessageOptions = {
+  content?: string;
+  embeds?: EmbedBuilder[];
+  flags?: MessageFlags.SuppressNotifications;
+};
+
+export function getDiscordContainerMessageOptions(
+  container: DiscordContainer | undefined,
+  content?: string,
+): DiscordContainerMessageOptions {
+  const resolvedContent = content ?? container?.content;
+
+  return {
+    flags: container?.silent ? MessageFlags.SuppressNotifications : undefined,
+    content: resolvedContent?.trim() ? resolvedContent : undefined,
+    embeds: container?.embeds ?? [],
+  };
+}
+
+export function hasDiscordContainerMessage(options: DiscordContainerMessageOptions): boolean {
+  return !!options.content?.trim() || !!options.embeds?.length;
+}
+
 type Tail<T extends any[]> = T extends [any, ...infer R] ? R : [];
 
 type ContainerFunctionMap = {

@@ -276,6 +276,99 @@ describe("runtime regressions", () => {
     });
   });
 
+  it("sends HTTP requests, stores their bodies, and traverses saved results", async () => {
+    const originalFetch = globalThis.fetch;
+    const calls: { url: string; method?: string; body?: BodyInit | null }[] = [];
+    globalThis.fetch = async (input, init) => {
+      calls.push({ url: String(input), method: init?.method, body: init?.body });
+      return new Response('{"user":{"name":"Alice"}}', { status: 201 });
+    };
+
+    try {
+      const ctx = new Context({ scope: Scope.globalScope() });
+      const customVariable = await Transpiler.transpile(
+        '$httpRequest[POST;https://example.test/items;{"name":"new"};savedResponse]',
+        { terminator: "$ctx.content" },
+      );
+      assert.equal(await customVariable.run({ ctx }), "201");
+      assert.deepEqual(ctx.scope.getEnvironment("savedResponse"), {
+        user: { name: "Alice" },
+      });
+      assert.equal(calls[0]?.url, "https://example.test/items");
+      assert.equal(calls[0]?.method, "POST");
+      assert.equal(calls[0]?.body, '{"name":"new"}');
+
+      ctx.content = "";
+      const defaultVariable = await Transpiler.transpile(
+        "$httpRequest[GET;https://example.test/status]",
+        { terminator: "$ctx.content" },
+      );
+      assert.equal(await defaultVariable.run({ ctx }), "201");
+      assert.deepEqual(ctx.scope.getEnvironment("http"), {
+        user: { name: "Alice" },
+      });
+
+      ctx.content = "";
+      const result = await Transpiler.transpile("$httpResult[user;name]", {
+        terminator: "$ctx.content",
+      });
+      assert.equal(await result.run({ ctx }), "Alice");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("builds and sends named Discord REST routes", async () => {
+    const requests: { route: string; body?: unknown }[] = [];
+    const client = {
+      rest: {
+        post: async (route: string, options?: { body?: unknown }) => {
+          requests.push({ route, body: options?.body });
+          return { id: "message-id" };
+        },
+      },
+    } as unknown as AntamClient;
+    const result = await Transpiler.transpile(
+      '$api[channel;post;12345678901234567;{"content":"hello"}]',
+      { terminator: "$ctx" },
+    );
+    const ctx = new Context({ scope: Scope.globalScope() });
+
+    await result.run({ ctx, client });
+
+    assert.deepEqual(requests, [
+      {
+        route: "/channels/12345678901234567",
+        body: { content: "hello" },
+      },
+    ]);
+
+    requests.length = 0;
+    ctx.content = "";
+    const negated = await Transpiler.transpile("$!api[channel;post;12345678901234567]", {
+      terminator: "$ctx.content",
+    });
+    assert.equal(await negated.run({ ctx, client }), "");
+    assert.deepEqual(requests, [
+      {
+        route: "/channels/12345678901234567",
+        body: undefined,
+      },
+    ]);
+
+    requests.length = 0;
+    const nullBody = await Transpiler.transpile("$api[channel;post;12345678901234567;null]", {
+      terminator: "$ctx",
+    });
+    await nullBody.run({ ctx, client });
+    assert.deepEqual(requests, [
+      {
+        route: "/channels/12345678901234567",
+        body: null,
+      },
+    ]);
+  });
+
   it("supports the additional string, math, and variable functions", async () => {
     assert.equal(await execute("$repeat[ha;3]"), "hahaha");
     assert.equal(await execute("$reverseText[abc]"), "cba");
