@@ -167,7 +167,7 @@ function minifyCtxContents(code: string) {
       else currentBlock = [line];
       continue;
     }
-    if (currentBlock) groupedLines.push(currentBlock), (currentBlock = null);
+    if (currentBlock) (groupedLines.push(currentBlock), (currentBlock = null));
     groupedLines.push(line);
   }
   if (currentBlock) groupedLines.push(currentBlock);
@@ -179,7 +179,7 @@ function minifyCtxContents(code: string) {
       continue;
     }
 
-    let parts = line.map((l) => l.replace(prefixRegex, "").trim());
+    const parts = line.map((l) => l.replace(prefixRegex, "").trim());
     newCode += `${contentMarker} += ${parts.map((p) => Code.parenthesize(p)).join("+")}\n`;
   }
 

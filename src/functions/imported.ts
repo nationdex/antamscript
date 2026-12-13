@@ -15,7 +15,7 @@ export const GlobalImportedFunctions = {
       terminator: "$ctx.content",
     });
     if (doNotRun) return result;
-    let res = await result.run({ ...data, ctx: data.ctx!.clone() });
+    const res = await result.run({ ...data, ctx: data.ctx!.clone() });
     return res;
   },
   random: (a?: number, b?: number, decimals?: boolean) => {

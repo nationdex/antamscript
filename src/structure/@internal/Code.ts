@@ -1,7 +1,7 @@
 import { Parser } from "../../core/Parser";
 type FunctionArgs<T> = T extends readonly unknown[] ? T : [T];
 
-// biome-ignore lint/complexity/noStaticOnlyClass: Code is the static code-generation API.
+// Code is the static code-generation API.
 export class Code {
   static readonly reservedNames = {
     context: "$ctx",

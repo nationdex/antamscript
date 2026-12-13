@@ -47,9 +47,7 @@
   },
   "scripts": {
     "build": "bun build src/index.ts --outdir dist --target node --minify",
-    "check": "biome check .",
     "dev": "bun run --hot tests/bot/client.ts",
-    "format": "biome format --write .",
     "start": "bun run src/index.ts",
     "test": "bun test",
     "typecheck": "bun x @ts-blank-space/tsc",
@@ -63,7 +61,6 @@
     "uglify-js": "^3.19.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.15",
     "@types/bun": "^1.4.2",
     "@types/node": "^26.6.6",
     "@types/uglify-js": "^3.17.5",

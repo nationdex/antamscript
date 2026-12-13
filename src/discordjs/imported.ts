@@ -103,7 +103,7 @@ export const ImportedDiscordFunctions = {
     }
 
     // @ts-expect-error will be defined at transpilation
-    let fn = discord$sendMessage as (
+    const fn = discord$sendMessage as (
       channel: Sendable,
       content?: string,
     ) => Promise<Message | null>;

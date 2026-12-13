@@ -96,7 +96,7 @@ export class Scope {
   }
 
   clone(cloneEnv = false) {
-    let scope = new Scope({
+    const scope = new Scope({
       name: this.name,
     });
     this.functions.forEach((f, name) => {
@@ -149,7 +149,7 @@ export class Scope {
   static transverseSet(obj: object, value: any, ...args: string[]) {
     if (!obj) return obj;
 
-    let lastKey = args.pop();
+    const lastKey = args.pop();
     if (!lastKey) return obj;
 
     for (const key of args) {

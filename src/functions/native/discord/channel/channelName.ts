@@ -41,8 +41,7 @@ export default new AntamFunction({
       (findChannel, predicate, client, channel) =>
         (
           findChannel(client, (candidate) => predicate(candidate, channel as Channel | string)) as
-            | (Channel & { name?: string })
-            | null
+            (Channel & { name?: string }) | null
         )?.name ?? null,
     );
     return this.success(ctx, ArgType.Snowflake, code);

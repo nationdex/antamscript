@@ -154,7 +154,7 @@ export class Transpiler {
     const funcstr = minifiedTranspiledCode ?? transpiledCode;
 
     // Executing the generated function is the transpiler's runtime contract.
-    // biome-ignore lint/security/noGlobalEval: the code is generated from validated AST nodes
+    // Eval is safe here: the code is generated from validated AST nodes.
     const execute = eval(`const f = ${funcstr}; f`) as TranspiledResult["run"];
     const run: TranspiledResult["run"] = async (data) => {
       const res = (await execute({ ...data, transpiler: Transpiler })) as any;

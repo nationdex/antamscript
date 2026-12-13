@@ -144,14 +144,14 @@ export class Parser {
   }
 
   private static createParsedResult(nodes: Node[], functionsList: ISimplifiedFunctionDefination[]) {
-    let result: ParsedResult = {
+    const result: ParsedResult = {
       ast: nodes,
       fns: new Set(),
     };
 
-    let nodeQueue: FunctionNode[] = nodes.filter((v) => v.type === "function");
+    const nodeQueue: FunctionNode[] = nodes.filter((v) => v.type === "function");
     while (nodeQueue.length > 0) {
-      let node = nodeQueue.shift();
+      const node = nodeQueue.shift();
       if (!node) break;
       result.fns.add(node.name);
 

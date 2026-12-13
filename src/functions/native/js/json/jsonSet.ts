@@ -22,8 +22,8 @@ export default new AntamFunction({
     [
       "jsonSet",
       (scope: Scope, args: string[]) => {
-        let value = args.pop()!;
-        let keys = args;
+        const value = args.pop()!;
+        const keys = args;
         // @ts-ignore - f$parseJSON will be provided
         return scope.setEnvironment(keys, f$parseJSON(value));
       },

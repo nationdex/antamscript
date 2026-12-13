@@ -53,12 +53,11 @@ bun install --frozen-lockfile
 bun run scripts/fnLoader.ts
 bun run build
 
-# Format and check with Biome.
-bun run check
-bun run format
-
 # Type check with TypeScript.
 bun run typecheck
+
+# Run the test suite.
+bun test
 ```
 
 ### 👷 Maintainers

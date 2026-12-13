@@ -22,7 +22,7 @@ export default new AntamFunction({
   ],
 
   transpile(ctx, [value]) {
-    let code = `/** ${JSON.parse(value.code).join(Parser.GlobalFunctionConfig.argSplitter)} */`;
+    const code = `/** ${JSON.parse(value.code).join(Parser.GlobalFunctionConfig.argSplitter)} */`;
     return this.success(ctx, "void", code);
   },
 });

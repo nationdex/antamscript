@@ -44,7 +44,7 @@ describe("Transpiler Examples", async () => {
     section("Source", res.input);
     section("Generated", res.minifiedCode ?? res.code);
 
-    let i = res.parsed.ast.at(-1);
+    const i = res.parsed.ast.at(-1);
     if (i?.type === "function") {
       console.log(i.args[1]);
     }

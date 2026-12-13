@@ -95,8 +95,8 @@ export class AntamFunction<T extends [...IArg[]] = IArg[]> {
   }
 
   public get importModules(): [string, string][] {
-    let modules: [string, string][] = [];
-    let askedFor = this.data.importModule ?? [];
+    const modules: [string, string][] = [];
+    const askedFor = this.data.importModule ?? [];
     for (const mod of askedFor) {
       if (typeof mod === "string") modules.push([mod, `require("${mod}")`]);
       else modules.push([mod[0], `(${mod[0].toString()})`]);

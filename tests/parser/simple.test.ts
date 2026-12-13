@@ -24,7 +24,7 @@ describe("Simple Parsing Test", () => {
   const build = (nodes: Node[]) => nodes.map((x) => x.raw).join("");
 
   it("defaults", () => {
-    let parsed = Parser.parse(examples.simple, fns);
+    const parsed = Parser.parse(examples.simple, fns);
     console.log(inspect(parsed, { colors: true, sorted: true }));
     assert.equal(examples.simple, build(parsed.ast));
   });
