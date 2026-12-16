@@ -5,9 +5,39 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import * as DiscordJS from "discord.js";
 import { Transpiler } from "../src/core/Transpiler";
-import { AntamClient, Context, FileReader, FunctionManager, Scope } from "../src/index";
+import {
+  AntamClient,
+  AntamExtension,
+  Context,
+  FileReader,
+  FunctionManager,
+  Scope,
+} from "../src/index";
 
 describe("AntamClient", () => {
+  it("registers and emits custom extension events", async () => {
+    const client = new AntamClient({ intents: [], prefixes: [] });
+    const received: string[] = [];
+    const extension = new (class extends AntamExtension {
+      public override name = "TestEventExtension";
+      public override events = [
+        AntamExtension.CreateEventHandler({
+          name: "testEvent",
+          description: "Test extension event",
+          listener(value: string) {
+            received.push(value);
+          },
+        }),
+      ];
+    })();
+
+    await extension.load(client);
+    client.extensions.emit("testEvent", "emitted");
+
+    assert.deepEqual(received, ["emitted"]);
+    client.destroy();
+  });
+
   it("creates a bot instance and registers the requested native event listener", async () => {
     const client = new AntamClient({
       events: ["clientReady", "interactionCreate", "messageCreate"],

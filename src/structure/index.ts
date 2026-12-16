@@ -7,4 +7,5 @@ export * from "./@internal/Scope";
 export * from "./base/BaseCommand";
 export * from "./base/BaseEventHandler";
 export * from "./antam/AntamError";
+export * from "./antam/AntamExtension";
 export * from "./antam/CustomAntamFunction";

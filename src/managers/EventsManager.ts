@@ -21,6 +21,11 @@ export class EventsManager {
 
   public constructor(private readonly client: AntamClient) {}
 
+  public register(name: string, event: RegisteredEventHandler): void {
+    EventsManager.Loaded[name] ??= {};
+    EventsManager.Loaded[name]![event.name] = event;
+  }
+
   public static loadNative() {
     this.Loaded[NativeEventName] = Object.fromEntries(
       nativeEvents.map((event) => [event.name, event]),

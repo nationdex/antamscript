@@ -7,11 +7,16 @@ import {
 import readdir from "../utils/readdir";
 import { resolve } from "node:path";
 import { AntamClient } from "../core";
+import type { AntamFunction } from "../structure/@internal/AntamFunction";
 
 export class CustomFunctionManager {
   private readonly functions = new Map<string, CustomAntamFunction>();
 
   public constructor(private readonly client: AntamClient) {}
+
+  public addNative(...functions: AntamFunction[]): void {
+    FunctionManager.addMany(...functions);
+  }
 
   public async add(...fns: ICustomAntamFunction[]): Promise<CustomAntamFunction[]> {
     const results: CustomAntamFunction[] = [];

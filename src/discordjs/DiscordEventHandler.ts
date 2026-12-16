@@ -1,6 +1,6 @@
 import { ClientEvents } from "discord.js";
 import type { AntamClient } from "../core/AntamClient";
-import { BaseEventHandler } from "../structure";
+import { BaseEventHandler } from "../structure/base/BaseEventHandler";
 
 export class DiscordEventHandler<T extends keyof ClientEvents> extends BaseEventHandler<
   ClientEvents,

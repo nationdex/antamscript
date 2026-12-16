@@ -10,12 +10,14 @@ import { createRequire } from "node:module";
 import type { Message } from "discord.js";
 import {
   CustomFunctionManager,
+  AntamExtensionManager,
   EventsManager,
   FunctionManager,
   NativeCommandManager,
   NativeEventName,
 } from "../managers";
 import { Context, Scope } from "../structure";
+import type { AntamExtension } from "../structure/antam/AntamExtension";
 import { TranspiledResult, Transpiler } from "./Transpiler";
 
 const require = createRequire(import.meta.url);
@@ -29,6 +31,7 @@ export interface IRawAntamClientOptions extends ClientOptions {
   mobile?: boolean;
   allowBots?: boolean;
   token?: string;
+  extensions?: AntamExtension[];
 }
 
 export interface IAntamClientOptions extends Omit<IRawAntamClientOptions, "prefixes"> {
@@ -44,6 +47,7 @@ export class AntamClient extends Client<true> {
   public readonly events = new EventsManager(this);
   public readonly commands = new NativeCommandManager(this);
   public readonly functions = new CustomFunctionManager(this);
+  public readonly extensions = new AntamExtensionManager();
   readonly #initialization: Promise<void>;
 
   [x: PropertyKey]: unknown;
@@ -83,6 +87,14 @@ export class AntamClient extends Client<true> {
 
     if (this.options.commands) {
       await this.commands.load(this.options.commands);
+    }
+
+    for (const extension of raw.extensions ?? []) {
+      await extension.load(this);
+      if (this.extensions.has(extension.name)) {
+        console.warn(`"${extension.name}" is already loaded, overwriting.`);
+      }
+      this.extensions.set(extension.name, extension);
     }
 
     this.options.prefixes = [];

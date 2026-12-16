@@ -1,10 +1,12 @@
 import { AntamClient, ArgType, FunctionManager, IArg, Parser } from "../../src";
+import { TestExtension } from "./extension";
 
 const client = new AntamClient({
   events: ["clientReady", "messageCreate"],
   intents: ["Guilds", "GuildMessages", "MessageContent"],
   prefixes: ["t", "<@$clientID>", "<@!$clientID>"],
   functions: "./tests/bot/customFunctions",
+  extensions: [new TestExtension()],
   mobile: true,
 });
 
