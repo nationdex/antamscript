@@ -1,0 +1,10 @@
+@messageCreate{
+    name: "avatar"
+    aliases: ["av"]
+    code: 
+        $let[userId;$mentioned[0;true]]
+        $let[username;$username[$get[userId]]]
+        $title[@$get[username]$ternary[$endsWith[$get[username];s];';'s] Avatar]
+        $color[#033578]
+        $image[$userAvatar[$get[userId];512]]
+}
