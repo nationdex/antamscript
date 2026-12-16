@@ -56,8 +56,6 @@
   },
   "dependencies": {
     "discord.js": "^14.27.0",
-    "leac": "^0.7.0",
-    "peberminta": "^0.10.0",
     "uglify-js": "^3.19.3"
   },
   "devDependencies": {
