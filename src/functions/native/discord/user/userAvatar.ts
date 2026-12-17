@@ -13,7 +13,7 @@ export default new AntamFunction({
   name: "userAvatar",
   description: "Returns a cached user's Discord avatar",
   type: FunctionType.Getter,
-  output: ArgType.String,
+  output: [ArgType.URL, ArgType.String],
   brackets: false,
   args: [
     {
@@ -51,10 +51,11 @@ export default new AntamFunction({
         `${user.code} || ${this.code.reserved("discord")}.message.author`,
         `${size.code} || 1024`,
       ],
-      (findUserByID, client, target, size) =>
-        (target ? findUserByID(client, target) : null)?.avatarURL({ size }) ??
-        "",
+      (findUserByID, client, target, size) => {
+        const avatarURL = (target ? findUserByID(client, target) : null)?.avatarURL({ size });
+        return avatarURL ? new URL(avatarURL) : "";
+      },
     );
-    return this.success(ctx, ArgType.String, code);
+    return this.success(ctx, [ArgType.URL, ArgType.String], code);
   },
 });

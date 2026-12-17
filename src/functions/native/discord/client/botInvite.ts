@@ -6,7 +6,7 @@ export default new AntamFunction({
   name: "botInvite",
   description: "Returns an invite URL for the bot with bot and application command scopes",
   type: FunctionType.Getter,
-  output: ArgType.String,
+  output: ArgType.URL,
   transpile(ctx) {
     const code = this.code.fn<[AntamClient, OAuth2Scopes, OAuth2Scopes]>(
       [
@@ -15,8 +15,8 @@ export default new AntamFunction({
         JSON.stringify(OAuth2Scopes.ApplicationsCommands),
       ],
       (client, botScope, applicationCommandsScope) =>
-        client.generateInvite({ scopes: [botScope, applicationCommandsScope] }),
+        new URL(client.generateInvite({ scopes: [botScope, applicationCommandsScope] })),
     );
-    return this.success(ctx, ArgType.String, code);
+    return this.success(ctx, ArgType.URL, code);
   },
 });

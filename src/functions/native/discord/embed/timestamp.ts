@@ -10,9 +10,8 @@ export default new AntamFunction({
   args: [
     {
       name: "date",
-      description: "A date string or epoch milliseconds",
-      type: ArgType.String,
-      allow: [ArgType.String, ArgType.Number],
+      description: "A date or epoch milliseconds",
+      type: ArgType.Date,
       rest: false,
       save: false,
     },
@@ -31,14 +30,16 @@ export default new AntamFunction({
     const code = this.code.fn<
       [
         GetDiscordContainerFunctionType<"embed">,
-        string | number | undefined | null,
+        Date | string | number | undefined | null,
         number | undefined | null,
       ]
     >(["discord$embed", date.code, index.code], (embedFn, date, index) => {
       const timestamp =
         date === undefined || date === null || date === ""
           ? new Date()
-          : new Date(typeof date === "number" ? date : date);
+          : date instanceof Date
+            ? date
+            : new Date(date);
       embedFn(typeof index === "number" && index >= 0 ? index : 0).setTimestamp(timestamp);
     });
     return this.success(ctx, "void", code);

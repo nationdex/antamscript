@@ -21,9 +21,8 @@ export default new AntamFunction({
       name: "hyperlink",
       description: "The hyperlink of the title",
       rest: false,
-      type: ArgType.String,
+      type: ArgType.URL,
       required: false,
-      allow: AllowedArgTypePreset.String,
       save: false,
     },
     {
@@ -43,14 +42,16 @@ export default new AntamFunction({
       [
         GetDiscordContainerFunctionType<"embed">,
         string,
-        string | undefined | null,
+        URL | string | undefined | null,
         number | undefined | null,
       ]
     >(
       ["discord$embed", title.code, hyperlink.code, index.code],
       (embedFn, title, hyperlink, index) => {
         const embed = embedFn(typeof index == "number" && index > 0 ? index : 0).setTitle(title);
-        if (typeof hyperlink == "string" && hyperlink !== "") {
+        if (hyperlink instanceof URL) {
+          embed.setURL(hyperlink.href);
+        } else if (typeof hyperlink == "string" && hyperlink !== "") {
           embed.setURL(hyperlink);
         }
         return embed;

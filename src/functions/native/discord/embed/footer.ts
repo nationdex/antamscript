@@ -20,8 +20,7 @@ export default new AntamFunction({
     {
       name: "icon URL",
       description: "The footer icon URL",
-      type: ArgType.String,
-      allow: AllowedArgTypePreset.String,
+      type: ArgType.URL,
       rest: false,
       save: false,
     },
@@ -41,13 +40,17 @@ export default new AntamFunction({
       [
         GetDiscordContainerFunctionType<"embed">,
         string,
-        string | undefined | null,
+        URL | string | undefined | null,
         number | undefined | null,
       ]
     >(["discord$embed", text.code, iconURL.code, index.code], (embedFn, text, iconURL, index) => {
       embedFn(typeof index === "number" && index >= 0 ? index : 0).setFooter({
         text,
-        ...(typeof iconURL === "string" && iconURL !== "" ? { iconURL } : {}),
+        ...(iconURL instanceof URL
+          ? { iconURL: iconURL.href }
+          : typeof iconURL === "string" && iconURL !== ""
+            ? { iconURL }
+            : {}),
       });
     });
     return this.success(ctx, "void", code);

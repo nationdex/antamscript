@@ -11,8 +11,7 @@ export default new AntamFunction({
     {
       name: "URL",
       description: "The image URL",
-      type: ArgType.String,
-      allow: AllowedArgTypePreset.String,
+      type: ArgType.URL,
       required: true,
       rest: false,
       save: false,
@@ -30,9 +29,11 @@ export default new AntamFunction({
   transpile(ctx, [url, index]) {
     ctx.flagDiscordContainerFunctions();
     const code = this.code.fn<
-      [GetDiscordContainerFunctionType<"embed">, string, number | undefined | null]
+      [GetDiscordContainerFunctionType<"embed">, URL | string, number | undefined | null]
     >(["discord$embed", url.code, index.code], (embedFn, url, index) => {
-      embedFn(typeof index === "number" && index >= 0 ? index : 0).setImage(url);
+      embedFn(typeof index === "number" && index >= 0 ? index : 0).setImage(
+        url instanceof URL ? url.href : url,
+      );
     });
     return this.success(ctx, "void", code);
   },

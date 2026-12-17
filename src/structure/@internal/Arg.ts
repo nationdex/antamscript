@@ -15,10 +15,22 @@ export enum ArgType {
   Guild,
   Snowflake,
   Message,
+  URL,
+  Date,
+  Color,
+  Time,
 }
 
 export const AllowedArgTypePreset = {
-  String: [ArgType.String, ArgType.Enum, ArgType.Boolean, ArgType.Number, ArgType.Snowflake],
+  String: [
+    ArgType.String,
+    ArgType.Enum,
+    ArgType.Boolean,
+    ArgType.Number,
+    ArgType.Snowflake,
+    ArgType.URL,
+    ArgType.Date,
+  ],
   Any: Object.values(ArgType).filter((x) => typeof x == "number"),
   Boolean: [ArgType.Boolean, ArgType.Number, ArgType.String],
   Snowflake: [
@@ -98,7 +110,15 @@ export type GetArgType<
                       ? string
                       : T extends ArgType.Message
                         ? Message
-                        : null;
+                        : T extends ArgType.URL
+                          ? globalThis.URL
+                          : T extends ArgType.Date
+                            ? globalThis.Date
+                            : T extends ArgType.Color
+                              ? number
+                              : T extends ArgType.Time
+                                ? number
+                                : null;
 
 export type UnwrapArgType<T> =
   T extends IArg<any, infer Type, infer Required, infer Rest, infer Enum, boolean, infer Raw>

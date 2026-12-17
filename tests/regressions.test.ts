@@ -136,7 +136,69 @@ async function execute(source: string, options: { minify?: boolean } = {}) {
   });
 }
 
+function addTypedArgTestFunction(name: string, type: ArgType) {
+  FunctionManager.add(
+    new AntamFunction({
+      name,
+      description: `Test ${ArgType[type]} argument resolution`,
+      type: FunctionType.Getter,
+      output: type,
+      brackets: true,
+      args: [
+        {
+          name: "value",
+          description: "Typed value",
+          type,
+          required: true,
+          rest: false,
+          save: false,
+        },
+      ],
+      transpile(ctx, [value]) {
+        return this.success(ctx, type, value.code);
+      },
+    }),
+  );
+}
+
 describe("runtime regressions", () => {
+  it("resolves URL, Date, Color, and Time argument types", async () => {
+    addTypedArgTestFunction("testURLArg", ArgType.URL);
+    addTypedArgTestFunction("testDateArg", ArgType.Date);
+    addTypedArgTestFunction("testColorArg", ArgType.Color);
+    addTypedArgTestFunction("testTimeArg", ArgType.Time);
+
+    const urlResolver = Transpiler.castToType(ArgType.URL, "value").functions[0]?.[1];
+    const dateResolver = Transpiler.castToType(ArgType.Date, "value").functions[0]?.[1];
+    const colorResolver = Transpiler.castToType(ArgType.Color, "value").functions[0]?.[1];
+    const timeResolver = Transpiler.castToType(ArgType.Time, "value").functions[0]?.[1];
+    assert.ok(urlResolver && dateResolver && colorResolver && timeResolver);
+
+    const url = urlResolver("https://example.com/path");
+    assert.ok(url instanceof URL);
+    assert.equal(url.href, "https://example.com/path");
+
+    const date = dateResolver("2025-01-02T03:04:05.000Z");
+    assert.ok(date instanceof Date);
+    assert.equal(date.toISOString(), "2025-01-02T03:04:05.000Z");
+
+    await execute("$testURLArg[https://example.com/path]");
+    await execute("$testDateArg[2025-01-02T03:04:05.000Z]");
+    assert.equal(colorResolver("#f0a"), 0xff00aa);
+    assert.equal(colorResolver("red"), 0xff0000);
+    const randomColor = colorResolver("random");
+    assert.ok(Number.isInteger(randomColor) && randomColor >= 0 && randomColor <= 0xffffff);
+
+    assert.equal(timeResolver("1hr"), 3_600_000);
+    assert.equal(timeResolver("3h 2m"), 10_920_000);
+    assert.equal(await execute("$testColorArg[#f0a]"), "16711850");
+    assert.equal(await execute("$testTimeArg[3h 2m]"), "10920000");
+    await assert.rejects(
+      () => Transpiler.transpile("$testTimeArg[3hours 2cats]"),
+      /Invalid argument.*value/,
+    );
+  });
+
   it("supports negating async functions", async () => {
     await assert.doesNotReject(() => Transpiler.transpile("$!sendMessage[$channelID;hello;false]"));
 
@@ -430,6 +492,39 @@ describe("runtime regressions", () => {
     assert.equal(embed?.fields[0]?.inline, true);
     assert.equal(embed?.url, "https://example.com");
     assert.ok(embed?.timestamp);
+  });
+
+  it("normalizes URL and Date values for embed setters", async () => {
+    const result = await Transpiler.transpile(
+      "$title[Typed;https://example.com/title]$author[Author;https://example.com/author;https://example.com/icon]$footer[Footer;https://example.com/footer]$image[https://example.com/image]$thumbnail[https://example.com/thumbnail]$timestamp[2025-01-02T03:04:05.000Z]$color[red]",
+      { terminator: "container.embeds" },
+    );
+    const embeds = (await result.run({
+      ctx: new Context({ scope: Scope.globalScope() }),
+    })) as DiscordJS.EmbedBuilder[];
+    const embed = embeds[0]?.toJSON();
+
+    assert.equal(embed?.url, "https://example.com/title");
+    assert.equal(embed?.author?.url, "https://example.com/author");
+    assert.equal(embed?.author?.icon_url, "https://example.com/icon");
+    assert.equal(embed?.footer?.icon_url, "https://example.com/footer");
+    assert.equal(embed?.image?.url, "https://example.com/image");
+    assert.equal(embed?.thumbnail?.url, "https://example.com/thumbnail");
+    assert.equal(embed?.timestamp, "2025-01-02T03:04:05.000Z");
+    assert.equal(embed?.color, 0xff0000);
+
+    const optionalResult = await Transpiler.transpile(
+      "$title[No link]$author[Author]$footer[Footer]$timestamp[]",
+      { terminator: "container.embeds" },
+    );
+    const optionalEmbeds = (await optionalResult.run({
+      ctx: new Context({ scope: Scope.globalScope() }),
+    })) as DiscordJS.EmbedBuilder[];
+    const optionalEmbed = optionalEmbeds[0]?.toJSON();
+    assert.equal(optionalEmbed?.title, "No link");
+    assert.equal(optionalEmbed?.author?.name, "Author");
+    assert.equal(optionalEmbed?.footer?.text, "Footer");
+    assert.ok(optionalEmbed?.timestamp);
   });
 
   it("finds users and guild members by ID, mention, and username", async () => {

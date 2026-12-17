@@ -19,8 +19,7 @@ export default new AntamFunction({
     {
       name: "URL",
       description: "The HTTP or HTTPS URL",
-      type: ArgType.String,
-      allow: AllowedArgTypePreset.String,
+      type: ArgType.URL,
       required: true,
       rest: false,
       save: false,
@@ -47,11 +46,11 @@ export default new AntamFunction({
   importFunctions: [],
   async transpile(ctx, [method, url, body, variable]) {
     const code = this.code.fn<
-      [import("../../../../structure").Context, string, string, unknown, string | null | undefined]
+      [import("../../../../structure").Context, string, URL, unknown, string | null | undefined]
     >(
       [this.code.reserved("context"), method.code, url.code, body.code, variable.code],
       async (context, method, url, body, variable) => {
-        const requestUrl = new URL(url);
+        const requestUrl = url;
         if (requestUrl.protocol !== "http:" && requestUrl.protocol !== "https:") {
           throw new TypeError("HTTP requests only support http and https URLs.");
         }

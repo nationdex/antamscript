@@ -3,16 +3,15 @@ import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../.
 
 export default new AntamFunction({
   name: "color",
-  description: "Sets the embed color using a number or hexadecimal string",
+  description: "Sets the embed color using an integer, hexadecimal value, CSS color name, or random",
   type: FunctionType.Setter,
   output: "void",
   brackets: true,
   args: [
     {
       name: "color",
-      description: "The embed color as a number or hexadecimal string",
-      type: ArgType.String,
-      allow: [ArgType.String, ArgType.Number],
+      description: "The color as an integer, hexadecimal value, CSS color name, or random",
+      type: ArgType.Color,
       required: true,
       rest: false,
       save: false,
@@ -30,11 +29,9 @@ export default new AntamFunction({
   transpile(ctx, [color, index]) {
     ctx.flagDiscordContainerFunctions();
     const code = this.code.fn<
-      [GetDiscordContainerFunctionType<"embed">, string | number, number | undefined | null]
+      [GetDiscordContainerFunctionType<"embed">, number, number | undefined | null]
     >(["discord$embed", color.code, index.code], (embedFn, color, index) => {
-      const resolvedColor =
-        typeof color === "number" ? color : Number.parseInt(color.replace(/^(#|0x)/i, ""), 16);
-      embedFn(typeof index === "number" && index >= 0 ? index : 0).setColor(resolvedColor);
+      embedFn(typeof index === "number" && index >= 0 ? index : 0).setColor(color);
     });
     return this.success(ctx, "void", code);
   },

@@ -20,16 +20,14 @@ export default new AntamFunction({
     {
       name: "url",
       description: "The author's hyperlink",
-      type: ArgType.String,
-      allow: AllowedArgTypePreset.String,
+      type: ArgType.URL,
       rest: false,
       save: false,
     },
     {
       name: "icon URL",
       description: "The author's icon URL",
-      type: ArgType.String,
-      allow: AllowedArgTypePreset.String,
+      type: ArgType.URL,
       rest: false,
       save: false,
     },
@@ -49,8 +47,8 @@ export default new AntamFunction({
       [
         GetDiscordContainerFunctionType<"embed">,
         string,
-        string | undefined | null,
-        string | undefined | null,
+        URL | string | undefined | null,
+        URL | string | undefined | null,
         number | undefined | null,
       ]
     >(
@@ -58,8 +56,16 @@ export default new AntamFunction({
       (embedFn, name, url, iconURL, index) => {
         embedFn(typeof index === "number" && index >= 0 ? index : 0).setAuthor({
           name,
-          ...(typeof url === "string" && url !== "" ? { url } : {}),
-          ...(typeof iconURL === "string" && iconURL !== "" ? { iconURL } : {}),
+          ...(url instanceof URL
+            ? { url: url.href }
+            : typeof url === "string" && url !== ""
+              ? { url }
+              : {}),
+          ...(iconURL instanceof URL
+            ? { iconURL: iconURL.href }
+            : typeof iconURL === "string" && iconURL !== ""
+              ? { iconURL }
+              : {}),
         });
       },
     );

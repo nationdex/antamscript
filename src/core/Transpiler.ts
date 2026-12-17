@@ -77,8 +77,56 @@ interface AllowedArgumentTypes {
   allowVoid: boolean;
 }
 
+const colorNames: Record<string, number> = {
+  aqua: 0x00ffff,
+  black: 0x000000,
+  blue: 0x0000ff,
+  brown: 0xa52a2a,
+  coral: 0xff7f50,
+  crimson: 0xdc143c,
+  cyan: 0x00ffff,
+  fuchsia: 0xff00ff,
+  gold: 0xffd700,
+  gray: 0x808080,
+  grey: 0x808080,
+  green: 0x008000,
+  indigo: 0x4b0082,
+  ivory: 0xfffff0,
+  khaki: 0xf0e68c,
+  lavender: 0xe6e6fa,
+  lime: 0x00ff00,
+  magenta: 0xff00ff,
+  maroon: 0x800000,
+  navy: 0x000080,
+  olive: 0x808000,
+  orange: 0xffa500,
+  orchid: 0xda70d6,
+  pink: 0xffc0cb,
+  plum: 0xdda0dd,
+  purple: 0x800080,
+  red: 0xff0000,
+  rebeccapurple: 0x663399,
+  salmon: 0xfa8072,
+  silver: 0xc0c0c0,
+  teal: 0x008080,
+  transparent: 0x000000,
+  turquoise: 0x40e0d0,
+  violet: 0xee82ee,
+  white: 0xffffff,
+  yellow: 0xffff00,
+};
+
+function isTimeDuration(value: string) {
+  return /^\s*(?:\d+(?:\.\d+)?\s*(?:milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w)\s*)+$/i.test(
+    value,
+  );
+}
+
 export class Transpiler {
-  private static readonly DataKeys: Record<string, keyof TranspiledResultRunData> = {
+  private static readonly DataKeys: Record<
+    string,
+    keyof TranspiledResultRunData
+  > = {
     [Code.reservedNames.context]: "ctx",
     [Code.reservedNames.client]: "client",
     [Code.reservedNames.command]: "command",
@@ -94,14 +142,16 @@ export class Transpiler {
   ): Promise<TranspiledResult> {
     const minify = options.minify !== false;
     const parsed = Parser.parse(code, [], options.parserOptions);
-    if (options.ignoreText === true) parsed.ast = parsed.ast.filter((v) => v.type !== "text");
+    if (options.ignoreText === true)
+      parsed.ast = parsed.ast.filter((v) => v.type !== "text");
 
     const ctx = new Context({
       scope: "global",
     });
     if (options.scopeData) {
       if (options.scopeData.name) ctx.scope.name = options.scopeData.name;
-      for (const [name, fn] of options.scopeData.functions ?? []) ctx.scope.addFunction(name, fn);
+      for (const [name, fn] of options.scopeData.functions ?? [])
+        ctx.scope.addFunction(name, fn);
     }
 
     let transpiledCode: string;
@@ -113,7 +163,8 @@ export class Transpiler {
         ([name, key]) => `const ${name} = ${D}.${key};`,
       );
 
-      if (res.requestDiscordContainer) ctx.scope.modules.set("discord.js", 'require("discord.js")');
+      if (res.requestDiscordContainer)
+        ctx.scope.modules.set("discord.js", 'require("discord.js")');
 
       transpiledCode = [
         `async (${D}) => {`,
@@ -128,16 +179,23 @@ export class Transpiler {
         res.code,
         `${Code.reservedNames.context}.content = ${Code.reservedNames.context}.content.trim();`,
         `return ${
-          typeof options.terminator === "string" ? options.terminator : Code.reservedNames.context
+          typeof options.terminator === "string"
+            ? options.terminator
+            : Code.reservedNames.context
         };`,
         `}`,
       ].join("\n");
-    } else transpiledCode = `async () => ${JSON.stringify(parsed.ast.map((x) => x.raw).join(""))}`;
+    } else
+      transpiledCode = `async () => ${JSON.stringify(parsed.ast.map((x) => x.raw).join(""))}`;
 
     let minifiedTranspiledCode: string | null = null;
     if (minify) {
       try {
-        minifiedTranspiledCode = minifyCode(`const run = ${transpiledCode};`, 2, false);
+        minifiedTranspiledCode = minifyCode(
+          `const run = ${transpiledCode};`,
+          2,
+          false,
+        );
         const minifiedFunction = minifiedTranspiledCode.match(
           /^(\/\*.*\*\/\n)(?:const|let|var) run=(.+);$/,
         );
@@ -146,7 +204,9 @@ export class Transpiler {
           : null;
       } catch (minifyErr: unknown) {
         console.warn("Minification failed, falling back to original code");
-        console.warn(minifyErr instanceof Error ? minifyErr.message : String(minifyErr));
+        console.warn(
+          minifyErr instanceof Error ? minifyErr.message : String(minifyErr),
+        );
         minifiedTranspiledCode = null; // Fall back to original
       }
     }
@@ -194,12 +254,18 @@ export class Transpiler {
 
     for (const node of parsed.ast) {
       if (node.type === "text") {
-        body.push(top ? Code.contextContent.append(node.raw) : Code.stringLiteral(node.raw));
+        body.push(
+          top
+            ? Code.contextContent.append(node.raw)
+            : Code.stringLiteral(node.raw),
+        );
         continue;
       }
 
       const pre: string[] = [];
-      const silent = node.operators.some((operator) => operator.type === FunctionOperator.Silent);
+      const silent = node.operators.some(
+        (operator) => operator.type === FunctionOperator.Silent,
+      );
       try {
         const data = await Transpiler.transpileFunction(node, ctx, pre);
         if (!data) throw new Error(`Function Data not found for ${node.raw}`);
@@ -225,7 +291,11 @@ export class Transpiler {
           }
         }
 
-        body.push(...(silent ? [`try { ${statements.join("\n")} } catch {}`] : statements));
+        body.push(
+          ...(silent
+            ? [`try { ${statements.join("\n")} } catch {}`]
+            : statements),
+        );
       } catch (error) {
         if (!silent) throw error;
       }
@@ -251,11 +321,15 @@ export class Transpiler {
         partComments.push(actualComment);
         actualComment = "";
         outputs.push(ArgType.String);
-        numericParts.push(n.value.trim() === "" || Number.isFinite(Number(n.value)));
+        numericParts.push(
+          n.value.trim() === "" || Number.isFinite(Number(n.value)),
+        );
         if (nodes.length === 1) literal = n.value;
         continue;
       }
-      const silent = n.operators.some((operator) => operator.type === FunctionOperator.Silent);
+      const silent = n.operators.some(
+        (operator) => operator.type === FunctionOperator.Silent,
+      );
       try {
         const nestedPre: string[] = [];
         const data = await Transpiler.transpileFunction(n, ctx, nestedPre);
@@ -265,9 +339,13 @@ export class Transpiler {
         const ret = await fn.execute(ctx);
         if (!ret.success) throw ret.value;
         if (fn.fn.data.type === FunctionType.Scope)
-          throw new TypeError(`Scope function "${n.name}" cannot be used as an argument value`);
+          throw new TypeError(
+            `Scope function "${n.name}" cannot be used as an argument value`,
+          );
         if (ret.valueType === "void" && fn.fn.name !== "c")
-          throw new TypeError(`Function "${n.name}" does not produce an argument value`);
+          throw new TypeError(
+            `Function "${n.name}" does not produce an argument value`,
+          );
 
         const expression = String(ret.value ?? "undefined");
         if (fn.fn.name === "c") {
@@ -277,7 +355,9 @@ export class Transpiler {
           actualComment = "";
           outputs.push(ret.valueType);
           numericParts.push(
-            Transpiler.getAllowedArgumentTypes(ret.valueType).types.has(ArgType.Number),
+            Transpiler.getAllowedArgumentTypes(ret.valueType).types.has(
+              ArgType.Number,
+            ),
           );
           if (silent) {
             const statements = [...nestedPre, ...fn.declarations];
@@ -312,7 +392,8 @@ export class Transpiler {
         actualComment,
       output: parts.length === 1 ? outputs[0] : ArgType.String,
       literal,
-      numericString: parts.length > 1 && numericParts.every((isNumeric) => isNumeric),
+      numericString:
+        parts.length > 1 && numericParts.every((isNumeric) => isNumeric),
     };
   }
 
@@ -331,7 +412,8 @@ export class Transpiler {
     }
     const definedArgs = functionData.data.args ?? [];
     const providedArgs = node.args ?? [];
-    const bracketlessCall = node.args == null && functionData.data.brackets === false;
+    const bracketlessCall =
+      node.args == null && functionData.data.brackets === false;
     const requiredCount = definedArgs.filter((a) => a.required === true).length;
     if (!bracketlessCall && providedArgs.length < requiredCount) {
       throw new AntamError(
@@ -387,9 +469,13 @@ export class Transpiler {
       if (arg.condition) {
         const condition = Parser.parseCondition(providedArgs[i]);
         const lhs = await Transpiler.transpileNodes(condition.lhs, ctx, pre);
-        const rhs = condition.rhs ? await Transpiler.transpileNodes(condition.rhs, ctx, pre) : null;
+        const rhs = condition.rhs
+          ? await Transpiler.transpileNodes(condition.rhs, ctx, pre)
+          : null;
         const conditionCode = (part: CompiledNodes) =>
-          part.literal === undefined ? part.code : Transpiler.conditionLiteralCode(part.literal);
+          part.literal === undefined
+            ? part.code
+            : Transpiler.conditionLiteralCode(part.literal);
         const resolve = Conditions[condition.operator as OperatorType];
         compiled = {
           code: resolve(conditionCode(lhs), rhs ? conditionCode(rhs) : ""),
@@ -401,7 +487,8 @@ export class Transpiler {
       Transpiler.validateArgument(arg, compiled);
       const casted = Transpiler.castArgument(arg, compiled.code);
       fields.push({ code: casted.code, arg, resolve: () => casted.code });
-      for (const [name, fn] of casted.functions) ctx.scope.addFunction(name, `(${fn.toString()})`);
+      for (const [name, fn] of casted.functions)
+        ctx.scope.addFunction(name, `(${fn.toString()})`);
     }
 
     return {
@@ -416,7 +503,9 @@ export class Transpiler {
     return value === undefined ? "undefined" : JSON.stringify(value);
   }
 
-  private static getAllowedArgumentTypes(value: FunctionOutputType): AllowedArgumentTypes {
+  private static getAllowedArgumentTypes(
+    value: FunctionOutputType,
+  ): AllowedArgumentTypes {
     const types = new Set<ArgType>();
     const enumValues = new Set<string | number>();
     let allowVoid = false;
@@ -456,17 +545,58 @@ export class Transpiler {
         allowed.enumValues.size &&
         !allowed.enumValues.has(value) &&
         ![...allowed.enumValues].some(
-          (enumValue) => typeof enumValue === "number" && String(enumValue) === value,
+          (enumValue) =>
+            typeof enumValue === "number" && String(enumValue) === value,
         )
       )
         return false;
 
       for (const type of allowed.types) {
         if (type === ArgType.String || type === ArgType.Unknown) return true;
-        if (type === ArgType.Number && value.trim() !== "" && Number.isFinite(Number(value)))
+        if (
+          type === ArgType.Number &&
+          value.trim() !== "" &&
+          Number.isFinite(Number(value))
+        )
           return true;
-        if (type === ArgType.Boolean && (value === "true" || value === "false")) return true;
-        if (type === ArgType.Snowflake && /^\d{17,20}$/.test(value)) return true;
+        if (type === ArgType.Boolean && (value === "true" || value === "false"))
+          return true;
+        if (type === ArgType.Snowflake && /^\d{17,20}$/.test(value))
+          return true;
+        if (type === ArgType.Date) {
+          if (value === "") return true;
+          const parsed = Number(value);
+          if (value.trim() !== "" && Number.isFinite(parsed)) return true;
+          if (Number.isFinite(Date.parse(value))) return true;
+        }
+        if (type === ArgType.URL) {
+          if (value === "") return true;
+          try {
+            new URL(value);
+            return true;
+          } catch {
+            continue;
+          }
+        }
+        if (type === ArgType.Color) {
+          const color = value.trim().toLowerCase();
+          if (
+            color === "random" ||
+            Object.prototype.hasOwnProperty.call(colorNames, color) ||
+            /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color) ||
+            (/^\d+$/.test(color) &&
+              Number.isInteger(Number(color)) &&
+              Number(color) >= 0 &&
+              Number(color) <= 0xffffff)
+          )
+            return true;
+        }
+        if (
+          type === ArgType.Time &&
+          (isTimeDuration(value) ||
+            (value.trim() !== "" && Number.isFinite(Number(value))))
+        )
+          return true;
         if (type === ArgType.Json) {
           try {
             const parsed = parseStringToData(value);
@@ -480,7 +610,8 @@ export class Transpiler {
           (!allowed.enumValues.size ||
             allowed.enumValues.has(value) ||
             [...allowed.enumValues].some(
-              (enumValue) => typeof enumValue === "number" && String(enumValue) === value,
+              (enumValue) =>
+                typeof enumValue === "number" && String(enumValue) === value,
             ))
         )
           return true;
@@ -495,14 +626,27 @@ export class Transpiler {
       const output = Transpiler.getAllowedArgumentTypes(compiled.output);
       valid =
         output.types.has(ArgType.Unknown) ||
-        [...output.types].some((type) => allowed.types.has(type)) ||
+        [...output.types].some((type) =>
+          [...allowed.types].some(
+            (allowedType) =>
+              allowedType === type ||
+              (allowedType === ArgType.Date &&
+                [ArgType.String, ArgType.Number].includes(type)) ||
+              (allowedType === ArgType.URL && type === ArgType.String) ||
+              (allowedType === ArgType.Color &&
+                [ArgType.String, ArgType.Number].includes(type)) ||
+              (allowedType === ArgType.Time &&
+                [ArgType.String, ArgType.Number].includes(type)),
+          ),
+        ) ||
         (output.types.has(ArgType.Enum) && allowed.types.has(ArgType.Enum)) ||
         (compiled.numericString === true && allowed.types.has(ArgType.Number));
     }
 
     if (!valid) {
       const expected = [...allowed.types].map((type) => ArgType[type]);
-      if (allowed.enumValues.size) expected.push(`enum(${[...allowed.enumValues].join(", ")})`);
+      if (allowed.enumValues.size)
+        expected.push(`enum(${[...allowed.enumValues].join(", ")})`);
       const actual =
         compiled.literal !== undefined
           ? typeof parseStringToData(compiled.literal)
@@ -550,14 +694,183 @@ export class Transpiler {
         result = {
           code: `f$bool(${code})`,
           functions: [
-            ["bool", (v: any) => (v == "true" ? true : v == "false" ? false : Boolean(v))],
+            [
+              "bool",
+              (v: any) =>
+                v == "true" ? true : v == "false" ? false : Boolean(v),
+            ],
           ],
         };
         break;
       case ArgType.Json:
         result = {
           code: `f$json(${code})`,
-          functions: [["json", (v: any) => (typeof v === "string" ? JSON.parse(v) : v)]],
+          functions: [
+            ["json", (v: any) => (typeof v === "string" ? JSON.parse(v) : v)],
+          ],
+        };
+        break;
+      case ArgType.URL:
+        result = {
+          code: `f$url(${code})`,
+          functions: [
+            [
+              "url",
+              (value: string | URL | null | undefined) =>
+                value == null || value === "" ? value : new URL(value),
+            ],
+          ],
+        };
+        break;
+      case ArgType.Date:
+        result = {
+          code: `f$date(${code})`,
+          functions: [
+            [
+              "date",
+              (value: string | number | Date | null | undefined) =>
+                value == null || value === ""
+                  ? value
+                  : new Date(value instanceof Date ? value.getTime() : value),
+            ],
+          ],
+        };
+        break;
+      case ArgType.Color:
+        result = {
+          code: `f$color(${code})`,
+          functions: [
+            [
+              "color",
+              (value: string | number) => {
+                if (typeof value === "number") {
+                  if (
+                    Number.isInteger(value) &&
+                    value >= 0 &&
+                    value <= 0xffffff
+                  )
+                    return value;
+                  throw new RangeError(
+                    "Color numbers must be integers between 0 and 16777215",
+                  );
+                }
+
+                const colors: Record<string, number> = {
+                  aqua: 0x00ffff,
+                  black: 0x000000,
+                  blue: 0x0000ff,
+                  brown: 0xa52a2a,
+                  coral: 0xff7f50,
+                  crimson: 0xdc143c,
+                  cyan: 0x00ffff,
+                  fuchsia: 0xff00ff,
+                  gold: 0xffd700,
+                  gray: 0x808080,
+                  grey: 0x808080,
+                  green: 0x008000,
+                  indigo: 0x4b0082,
+                  ivory: 0xfffff0,
+                  khaki: 0xf0e68c,
+                  lavender: 0xe6e6fa,
+                  lime: 0x00ff00,
+                  magenta: 0xff00ff,
+                  maroon: 0x800000,
+                  navy: 0x000080,
+                  olive: 0x808000,
+                  orange: 0xffa500,
+                  orchid: 0xda70d6,
+                  pink: 0xffc0cb,
+                  plum: 0xdda0dd,
+                  purple: 0x800080,
+                  red: 0xff0000,
+                  rebeccapurple: 0x663399,
+                  salmon: 0xfa8072,
+                  silver: 0xc0c0c0,
+                  teal: 0x008080,
+                  transparent: 0x000000,
+                  turquoise: 0x40e0d0,
+                  violet: 0xee82ee,
+                  white: 0xffffff,
+                  yellow: 0xffff00,
+                };
+                const normalized = value.trim().toLowerCase();
+                if (normalized === "random")
+                  return Math.floor(Math.random() * 0x1000000);
+                if (Object.prototype.hasOwnProperty.call(colors, normalized))
+                  return colors[normalized];
+                if (/^#[\da-f]{3}$/i.test(normalized)) {
+                  return Number.parseInt(
+                    normalized
+                      .slice(1)
+                      .split("")
+                      .map((digit) => digit + digit)
+                      .join(""),
+                    16,
+                  );
+                }
+                if (/^#[\da-f]{6}$/i.test(normalized))
+                  return Number.parseInt(normalized.slice(1), 16);
+                throw new TypeError(`Invalid color: ${value}`);
+              },
+            ],
+          ],
+        };
+        break;
+      case ArgType.Time:
+        result = {
+          code: `f$time(${code})`,
+          functions: [
+            [
+              "time",
+              (value: string | number) => {
+                if (typeof value === "number") {
+                  if (Number.isFinite(value)) return value;
+                  throw new TypeError("Time values must be finite");
+                }
+
+                if (
+                  !/^\s*(?:\d+(?:\.\d+)?\s*(?:milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w)\s*)+$/i.test(
+                    value,
+                  )
+                )
+                  throw new TypeError(`Invalid duration: ${value}`);
+                const units: Record<string, number> = {
+                  ms: 1,
+                  millisecond: 1,
+                  milliseconds: 1,
+                  s: 1000,
+                  sec: 1000,
+                  secs: 1000,
+                  second: 1000,
+                  seconds: 1000,
+                  m: 60000,
+                  min: 60000,
+                  mins: 60000,
+                  minute: 60000,
+                  minutes: 60000,
+                  h: 3600000,
+                  hr: 3600000,
+                  hrs: 3600000,
+                  hour: 3600000,
+                  hours: 3600000,
+                  d: 86400000,
+                  day: 86400000,
+                  days: 86400000,
+                  w: 604800000,
+                  week: 604800000,
+                  weeks: 604800000,
+                };
+                let milliseconds = 0;
+                for (const match of value.matchAll(
+                  /(\d+(?:\.\d+)?)\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w)/gi,
+                )) {
+                  milliseconds +=
+                    Number(match[1]) * units[match[2].toLowerCase()];
+                }
+                return milliseconds;
+              },
+            ],
+          ],
         };
         break;
       default:
@@ -579,7 +892,9 @@ export class Transpiler {
     code: string,
   ): { code: string; functions: [string, Function][] } {
     if (arg.type === ArgType.Enum) {
-      const { enumValues } = Transpiler.getAllowedArgumentTypes(arg.allow ?? arg.type);
+      const { enumValues } = Transpiler.getAllowedArgumentTypes(
+        arg.allow ?? arg.type,
+      );
       if (arg.enum) {
         const enumTypes = Transpiler.getAllowedArgumentTypes(arg.enum);
         for (const value of enumTypes.enumValues) enumValues.add(value);
@@ -594,7 +909,9 @@ export class Transpiler {
               [
                 "enum",
                 (v: any, allowed: number[]) =>
-                  typeof v === "string" && allowed.some((i) => String(i) === v) ? Number(v) : v,
+                  typeof v === "string" && allowed.some((i) => String(i) === v)
+                    ? Number(v)
+                    : v,
               ],
             ],
           }
