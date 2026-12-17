@@ -56,6 +56,7 @@ export interface FunctionNode {
   name: string;
   args: Node[][] | null;
   raw: string;
+  position?: number;
 }
 
 export interface TextNode {
@@ -140,7 +141,24 @@ export class Parser {
       cfg: { ...Parser.GlobalFunctionConfig, ...config },
       root,
     };
-    return this.createParsedResult(this.parseNodes(input, 0, ctx, false).nodes, functionsList);
+    try {
+      return this.createParsedResult(this.parseNodes(input, 0, ctx, false).nodes, functionsList);
+    } catch (error) {
+      const position =
+        error instanceof AntamError
+          ? error.position ??
+            (error.errorType === "UnknownFunctionAtPosition"
+              ? Number(error.rawArgs[0])
+              : error.errorType === "RequiresArgumentsAtPosition"
+                ? Number(error.rawArgs[1])
+                : undefined)
+          : undefined;
+      throw AntamError.withContext(error, {
+        phase: "parsing",
+        source: input,
+        position,
+      });
+    }
   }
 
   private static createParsedResult(nodes: Node[], functionsList: ISimplifiedFunctionDefination[]) {
@@ -362,6 +380,7 @@ export class Parser {
           name: def.name,
           args,
           raw: input.slice(i, end),
+          position: i,
         },
         end,
       });
@@ -371,6 +390,13 @@ export class Parser {
       if (input.startsWith(open, after)) {
         const parsed = this.parseArgs(input, after + open.length, ctx);
         if (parsed) return make(parsed.args, parsed.end);
+        const error = new AntamError(
+          `${cfg.functionHead}${def.name}`,
+          ErrorType.UnclosedArguments,
+          def.name,
+        );
+        error.position = after;
+        throw error;
       }
 
       if (def.params === true) {

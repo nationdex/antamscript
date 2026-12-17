@@ -140,6 +140,20 @@ export class Transpiler {
     code: string,
     options: ITranspilerOptions = {},
   ): Promise<TranspiledResult> {
+    try {
+      return await Transpiler.transpileInternal(code, options);
+    } catch (error) {
+      throw AntamError.withContext(error, {
+        phase: "transpilation",
+        source: code,
+      });
+    }
+  }
+
+  private static async transpileInternal(
+    code: string,
+    options: ITranspilerOptions,
+  ): Promise<TranspiledResult> {
     const minify = options.minify !== false;
     const parsed = Parser.parse(code, [], options.parserOptions);
     if (options.ignoreText === true)
@@ -156,7 +170,7 @@ export class Transpiler {
 
     let transpiledCode: string;
     if (parsed.fns.size && parsed.ast.length) {
-      const res = await Transpiler.execute(parsed, ctx);
+      const res = await Transpiler.execute(parsed, ctx, true, code);
 
       const D = Code.reservedNames.data;
       const bindings = Object.entries(Transpiler.DataKeys).map(
@@ -217,14 +231,21 @@ export class Transpiler {
     // Eval is safe here: the code is generated from validated AST nodes.
     const execute = eval(`const f = ${funcstr}; f`) as TranspiledResult["run"];
     const run: TranspiledResult["run"] = async (data) => {
-      const res = (await execute({ ...data, transpiler: Transpiler })) as any;
-      if (res instanceof Context) {
-        const returned = res.returned();
-        if (returned !== undefined && returned !== null) {
-          res.content = String(returned);
+      try {
+        const res = (await execute({ ...data, transpiler: Transpiler })) as any;
+        if (res instanceof Context) {
+          const returned = res.returned();
+          if (returned !== undefined && returned !== null) {
+            res.content = String(returned);
+          }
         }
+        return res;
+      } catch (error) {
+        throw AntamError.withContext(error, {
+          phase: "execution",
+          source: code,
+        });
       }
-      return res;
     };
 
     return {
@@ -241,6 +262,7 @@ export class Transpiler {
     parsed: ParsedResult,
     ctx: Context,
     top = true,
+    source = "",
   ): Promise<{
     code: string;
     ctx: Context;
@@ -297,7 +319,13 @@ export class Transpiler {
             : statements),
         );
       } catch (error) {
-        if (!silent) throw error;
+        if (!silent) {
+          throw AntamError.withContext(error, {
+            phase: "transpilation",
+            source,
+            position: node.position,
+          });
+        }
       }
     }
     return { code: body.join("\n"), ctx, fromData, requestDiscordContainer };

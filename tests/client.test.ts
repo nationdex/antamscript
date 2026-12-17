@@ -470,6 +470,124 @@ describe("AntamClient", () => {
     );
   });
 
+  it("preserves transpilation errors without redundant eval context", async () => {
+    FunctionManager.loadNative();
+    const data = {
+      ctx: new Context({ scope: Scope.globalScope() }),
+      transpiler: Transpiler,
+    };
+
+    await assert.rejects(
+      GlobalImportedFunctions.eval("$missingFunction[]", data, false),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /^AntamScript parsing failed:/);
+        assert.match(error.message, /Unknown function/);
+        return true;
+      },
+    );
+  });
+
+  it("preserves execution errors without redundant eval context", async () => {
+    FunctionManager.loadNative();
+    const data = {
+      ctx: new Context({ scope: Scope.globalScope() }),
+      transpiler: Transpiler,
+    };
+
+    await assert.rejects(
+      GlobalImportedFunctions.eval('$jsEval[throw new Error("boom")]', data, false),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /^AntamScript execution failed:/);
+        assert.ok(error.cause instanceof Error);
+        assert.match(error.cause.message, /boom/);
+        return true;
+      },
+    );
+  });
+
+  it("keeps serialized eval errors concise", async () => {
+    FunctionManager.loadNative();
+    const result = await Transpiler.transpile("$eval[$message]", {
+      terminator: "$ctx.content",
+    });
+
+    await assert.rejects(
+      result.run({
+        ctx: new Context({ scope: Scope.globalScope() }),
+        discord: { args: ["$missingFunction[]"] },
+      }),
+      /AntamScript parsing failed:.*Unknown function/,
+    );
+
+    await assert.rejects(
+      result.run({
+        ctx: new Context({ scope: Scope.globalScope() }),
+        discord: { args: ["$image[balls]"] },
+      }),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /^AntamScript transpilation failed:/);
+        assert.match(error.message, /Invalid argument.*URL/);
+        assert.equal(error.message.match(/AntamScript .* failed:/g)?.length, 1);
+        return true;
+      },
+    );
+
+    await assert.rejects(
+      result.run({
+        ctx: new Context({ scope: Scope.globalScope() }),
+        discord: { args: ['$jsEval[throw new Error("boom")]'] },
+      }),
+      /AntamScript execution failed:.*boom/,
+    );
+  });
+
+  it("reports parser and transpiler failures with source locations", async () => {
+    FunctionManager.loadNative();
+
+    await assert.rejects(
+      Transpiler.transpile("$missingFunction\n$add[1;2"),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /AntamScript parsing failed/);
+        assert.match(error.message, /line 1, column 1/);
+        assert.match(error.message, /\$missingFunction/);
+        return true;
+      },
+    );
+
+    await assert.rejects(
+      Transpiler.transpile("$add[not-a-number;2]"),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /AntamScript transpilation failed/);
+        assert.match(error.message, /line 1, column 1/);
+        assert.match(error.message, /Invalid argument/);
+        return true;
+      },
+    );
+
+    await assert.rejects(
+      Transpiler.transpile("$add[$if[true;$log[not a value]];2]"),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(
+          error.message,
+          /^AntamScript transpilation failed: Scope function/,
+        );
+        assert.ok(error.cause instanceof TypeError);
+        return true;
+      },
+    );
+
+    await assert.rejects(
+      Transpiler.transpile("$add[1;2"),
+      /unclosed argument list[\s\S]*line 1, column 5/,
+    );
+  });
+
   it("evaluates JavaScript strings with $jsEval", async () => {
     FunctionManager.loadNative();
     const result = await Transpiler.transpile("$jsEval[1 + 2]", {

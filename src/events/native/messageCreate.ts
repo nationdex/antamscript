@@ -68,20 +68,25 @@ export default new DiscordEventHandler({
           }
           await channel.send(options);
         }
-      } catch (err: any) {
+      } catch (error) {
+        console.error(`Command "${command.name}" failed:`, error);
         if (message.channel.isSendable()) {
           message.channel
             .send({
               embeds: [
                 new EmbedBuilder()
                   .setColor(0xf4889a)
-                  .setDescription(err.message ?? `Something went wrong.`)
+                  .setDescription(error instanceof Error ? error.message : String(error))
                   .setTitle(`An error occurred while executing command "${command.name}"`),
               ],
             })
-            .catch(() => {});
+            .catch((replyError) =>
+              console.error(
+                `Failed to send the error response for command "${command.name}":`,
+                replyError,
+              ),
+            );
         }
-        console.error(err);
       }
     }
   },

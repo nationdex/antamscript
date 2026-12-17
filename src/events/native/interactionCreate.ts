@@ -67,17 +67,22 @@ export default new DiscordEventHandler({
           await interaction.followUp(options);
         }
       } catch (error) {
-        console.error(error);
+        console.error(`Command "${command.name}" failed:`, error);
         await interaction
           .followUp({
             embeds: [
               new EmbedBuilder()
                 .setColor(0xf4889a)
-                .setDescription(error instanceof Error ? error.message : "Something went wrong.")
+                .setDescription(error instanceof Error ? error.message : String(error))
                 .setTitle(`An error occurred while executing command "${command.name}"`),
             ],
           })
-          .catch((replyError) => console.error(replyError));
+          .catch((replyError) =>
+            console.error(
+              `Failed to send the error response for command "${command.name}":`,
+              replyError,
+            ),
+          );
       }
     }
   },

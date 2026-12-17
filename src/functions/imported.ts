@@ -1,5 +1,5 @@
 import { Channel, Guild } from "discord.js";
-import { TranspiledResultRunData } from "../core/Transpiler";
+import type { TranspiledResult, TranspiledResultRunData } from "../core/Transpiler";
 
 export type GlobalImportedFunction =
   (typeof GlobalImportedFunctions)[keyof typeof GlobalImportedFunctions];
@@ -9,7 +9,12 @@ export type GlobalFunctionsNames = keyof typeof GlobalImportedFunctions;
 /* special functions */
 export const GlobalImportedFunctions = {
   eval: async (code: string, data: TranspiledResultRunData, minify: boolean, doNotRun = false) => {
-    const result = await data.transpiler!.transpile(code, {
+    const transpiler = data.transpiler;
+    if (!transpiler) {
+      throw new Error("$eval requires a Transpiler in runtime data.");
+    }
+
+    const result: TranspiledResult = await transpiler.transpile(code, {
       ignoreText: false,
       minify,
       terminator: "$ctx.content",
@@ -20,8 +25,7 @@ export const GlobalImportedFunctions = {
       ctx.discordContainer =
         data.ctx!.discordContainer ?? (data.ctx!.discordContainer = {});
     }
-    const res = await result.run({ ...data, ctx });
-    return res;
+    return await result.run({ ...data, ctx });
   },
   random: (a?: number, b?: number, decimals?: boolean) => {
     decimals ??= a === undefined && b === undefined;
