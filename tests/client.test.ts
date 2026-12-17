@@ -13,6 +13,7 @@ import {
   FunctionManager,
   Scope,
 } from "../src/index";
+import { GlobalImportedFunctions } from "../src/functions/imported";
 
 describe("AntamClient", () => {
   it("registers and emits custom extension events", async () => {
@@ -439,17 +440,33 @@ describe("AntamClient", () => {
 
   it("evaluates runtime AntamScript strings through Transpiler data", async () => {
     FunctionManager.loadNative();
-    const result = await Transpiler.transpile("$eval[$get[script]]", {
+    const result = await Transpiler.transpile("$eval[$message]", {
       terminator: "$ctx.content",
     });
     const ctx = new Context({ scope: Scope.globalScope() });
-    ctx.scope.setVariable("script", "$add[2;3]");
 
     assert.equal(
       await result.run({
         ctx,
+        discord: { args: ["$add[2;3]"] },
       }),
       "5",
+    );
+  });
+
+  it("preserves embed changes made by runtime AntamScript evaluation", async () => {
+    FunctionManager.loadNative();
+    const ctx = new Context({ scope: Scope.globalScope() });
+
+    await GlobalImportedFunctions.eval(
+      "$image[https://example.com/image.png]",
+      { ctx, transpiler: Transpiler },
+      false,
+    );
+
+    assert.equal(
+      ctx.discordContainer?.embeds?.[0]?.toJSON().image?.url,
+      "https://example.com/image.png",
     );
   });
 
