@@ -14,6 +14,10 @@ import {
 } from "../src";
 import type { AntamClient } from "../src/core/AntamClient";
 import { Transpiler } from "../src/core/Transpiler";
+import {
+  getDiscordContainerMessageOptions,
+  hasDiscordContainerMessage,
+} from "../src/discordjs/Container";
 import { ImportedDiscordFunctions } from "../src/discordjs/imported";
 import { minifyCode } from "../src/utils/minifyCode";
 import { parseStringToData } from "../src/utils/parseData";
@@ -162,6 +166,66 @@ function addTypedArgTestFunction(name: string, type: ArgType) {
 }
 
 describe("runtime regressions", () => {
+  it("starts a new action row when requested", async () => {
+    const context = new Context({ scope: Scope.globalScope() });
+    const result = await Transpiler.transpile(
+      "$addActionRow$addButton[vote_yes;Yes;Success]$addButton[vote_no;No;Danger]$addActionRow$addButton[view_results;Results;Secondary]$addButton[dismiss;Dismiss;Secondary]",
+      { terminator: "$ctx.content" },
+    );
+    await result.run({ ctx: context });
+
+    const rows = context.discordContainer?.components;
+    assert.deepEqual(rows?.map((row) => row.components.length), [2, 2]);
+    assert.deepEqual(
+      rows?.map((row) =>
+        row.components.map((button) => button.data.custom_id),
+      ),
+      [
+        ["vote_yes", "vote_no"],
+        ["view_results", "dismiss"],
+      ],
+    );
+    assert.deepEqual(
+      rows?.map((row) => row.components[0]?.data.style),
+      [
+        DiscordJS.ButtonStyle.Success,
+        DiscordJS.ButtonStyle.Secondary,
+      ],
+    );
+  });
+
+  it("builds legacy button rows for message responses", async () => {
+    const context = new Context({ scope: Scope.globalScope() });
+    const result = await Transpiler.transpile(
+      "$addButton[one;One]$addButton[two;Two;danger;true]$addButton[three;Three;3]$addButton[four;Four]$addButton[five;Five]$addButton[six;Six]",
+      { terminator: "$ctx.content" },
+    );
+    await result.run({ ctx: context });
+
+    const components = context.discordContainer?.components;
+    assert.equal(components?.length, 2);
+    assert.deepEqual(
+      components?.map((row) => row.components.length),
+      [5, 1],
+    );
+    assert.equal(components?.[0]?.components[1]?.data.style, DiscordJS.ButtonStyle.Danger);
+    assert.equal(components?.[0]?.components[1]?.data.disabled, true);
+    assert.equal(components?.[0]?.components[2]?.data.style, DiscordJS.ButtonStyle.Success);
+
+    const options = getDiscordContainerMessageOptions(context.discordContainer);
+    assert.equal(options.components, components);
+    assert.equal(hasDiscordContainerMessage(options), true);
+  });
+
+  it("rejects invalid legacy button styles and component limits", async () => {
+    await assert.rejects(() => execute("$addButton[click;Click;unknown]"), /Invalid argument/);
+    const buttons = Array.from(
+      { length: 26 },
+      (_, index) => `$addButton[id${index};B${index}]`,
+    ).join("");
+    await assert.rejects(() => execute(buttons), /cannot contain more than 25 buttons/);
+  });
+
   it("resolves URL, Date, Color, and Time argument types", async () => {
     addTypedArgTestFunction("testURLArg", ArgType.URL);
     addTypedArgTestFunction("testDateArg", ArgType.Date);

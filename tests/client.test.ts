@@ -90,7 +90,7 @@ describe("AntamClient", () => {
     await messageClient.commands.add({
       type: "messageCreate",
       name: "embed",
-      code: "$title[Message embed]",
+      code: "$title[Message embed]$addButton[click-message;Click;success]",
     });
 
     const messageListener = messageClient.listeners("messageCreate")[0] as (
@@ -106,6 +106,11 @@ describe("AntamClient", () => {
     assert.equal(sentMessages.length, 1);
     const sentEmbed = (sentMessages[0]?.embeds as DiscordJS.EmbedBuilder[] | undefined)?.[0];
     assert.equal(sentEmbed?.data.title, "Message embed");
+    const sentButton = (
+      sentMessages[0]?.components as DiscordJS.ActionRowBuilder<DiscordJS.ButtonBuilder>[] | undefined
+    )?.[0]?.components[0];
+    assert.equal(sentButton?.data.custom_id, "click-message");
+    assert.equal(sentButton?.data.style, DiscordJS.ButtonStyle.Success);
     messageClient.destroy();
 
     const interactionClient = new AntamClient({
@@ -117,7 +122,7 @@ describe("AntamClient", () => {
     await interactionClient.commands.add({
       type: "interactionCreate",
       name: "test-button",
-      code: "$title[Button embed]",
+      code: "$title[Button embed]$addButton[click-interaction;Click;danger]",
     });
     const interactionListener = interactionClient.listeners("interactionCreate")[0] as (
       interaction: DiscordJS.Interaction,
@@ -143,6 +148,11 @@ describe("AntamClient", () => {
     assert.equal(replies.length, 1);
     const buttonEmbed = (replies[0]?.embeds as DiscordJS.EmbedBuilder[] | undefined)?.[0];
     assert.equal(buttonEmbed?.data.title, "Button embed");
+    const interactionButton = (
+      replies[0]?.components as DiscordJS.ActionRowBuilder<DiscordJS.ButtonBuilder>[] | undefined
+    )?.[0]?.components[0];
+    assert.equal(interactionButton?.data.custom_id, "click-interaction");
+    assert.equal(interactionButton?.data.style, DiscordJS.ButtonStyle.Danger);
 
     await interactionListener({
       isMessageComponent: () => false,
@@ -294,7 +304,7 @@ describe("AntamClient", () => {
     assert.equal(sentPayloads[1]?.content, "world");
 
     const withEmbed = await Transpiler.transpile(
-      `$title[Embed Title] $sendMessage[${channelID};with embed]`,
+      `$title[Embed Title]$addButton[send-click;Send;secondary] $sendMessage[${channelID};with embed]`,
       { terminator: "$ctx.content" },
     );
     assert.equal(
@@ -304,6 +314,11 @@ describe("AntamClient", () => {
     assert.equal(sentPayloads[2]?.content, "with embed");
     assert.equal(sentPayloads[2]?.embeds?.length, 1);
     assert.equal(sentPayloads[2]?.embeds?.[0]?.data?.title, "Embed Title");
+    const sendButton = (
+      sentPayloads[2]?.components as DiscordJS.ActionRowBuilder<DiscordJS.ButtonBuilder>[] | undefined
+    )?.[0]?.components[0];
+    assert.equal(sendButton?.data.custom_id, "send-click");
+    assert.equal(sendButton?.data.style, DiscordJS.ButtonStyle.Secondary);
 
     const embedOnly = await Transpiler.transpile(`$title[Only Embed] $sendMessage[${channelID}]`, {
       terminator: "$ctx.content",
@@ -315,6 +330,20 @@ describe("AntamClient", () => {
     assert.equal(sentPayloads[3]?.content, undefined);
     assert.equal(sentPayloads[3]?.embeds?.length, 1);
     assert.equal(sentPayloads[3]?.embeds?.[0]?.data?.title, "Only Embed");
+
+    const buttonOnly = await Transpiler.transpile(
+      `$addButton[only-button;Only button] $sendMessage[${channelID}]`,
+      { terminator: "$ctx.content" },
+    );
+    assert.equal(
+      await buttonOnly.run({ ctx: new Context({ scope: Scope.globalScope() }), client }),
+      "",
+    );
+    assert.equal(sentPayloads[4]?.content, undefined);
+    const onlyButton = (
+      sentPayloads[4]?.components as DiscordJS.ActionRowBuilder<DiscordJS.ButtonBuilder>[] | undefined
+    )?.[0]?.components[0];
+    assert.equal(onlyButton?.data.custom_id, "only-button");
 
     const nonTextChannelID = "22345678901234567";
     const nonTextChannel = {

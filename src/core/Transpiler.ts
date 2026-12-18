@@ -551,8 +551,10 @@ export class Transpiler {
           if (
             !/^\d+$/.test(key) &&
             (typeof enumValue === "string" || typeof enumValue === "number")
-          )
+          ) {
             enumValues.add(enumValue);
+            enumValues.add(key.toLowerCase());
+          }
         }
       }
     };
@@ -568,13 +570,15 @@ export class Transpiler {
       for (const value of enumTypes.enumValues) allowed.enumValues.add(value);
       allowed.types.add(ArgType.Enum);
     }
+    const matchesEnumValue = (enumValue: string | number, value: string) =>
+      typeof enumValue === "string"
+        ? enumValue.toLowerCase() === value.toLowerCase()
+        : String(enumValue) === value;
     const isAllowedLiteral = (value: string) => {
       if (
         allowed.enumValues.size &&
-        !allowed.enumValues.has(value) &&
-        ![...allowed.enumValues].some(
-          (enumValue) =>
-            typeof enumValue === "number" && String(enumValue) === value,
+        ![...allowed.enumValues].some((enumValue) =>
+          matchesEnumValue(enumValue, value),
         )
       )
         return false;
@@ -636,10 +640,8 @@ export class Transpiler {
         if (
           type === ArgType.Enum &&
           (!allowed.enumValues.size ||
-            allowed.enumValues.has(value) ||
-            [...allowed.enumValues].some(
-              (enumValue) =>
-                typeof enumValue === "number" && String(enumValue) === value,
+            [...allowed.enumValues].some((enumValue) =>
+              matchesEnumValue(enumValue, value),
             ))
         )
           return true;
@@ -930,16 +932,37 @@ export class Transpiler {
       const numericValues = [...enumValues].filter(
         (value): value is number => typeof value === "number",
       );
-      return numericValues.length
+      const enumMembers: [string, string | number][] = [];
+      if (arg.enum) {
+        for (const [name, value] of Object.entries(arg.enum)) {
+          if (
+            !/^\d+$/.test(name) &&
+            (typeof value === "string" || typeof value === "number")
+          ) {
+            enumMembers.push([name.toLowerCase(), value]);
+          }
+        }
+      }
+      return numericValues.length || enumMembers.length
         ? {
-            code: `f$enum(${code}, [${numericValues.join(",")}])`,
+            code: `f$enum(${code}, ${JSON.stringify(enumMembers)}, [${numericValues.join(",")}])`,
             functions: [
               [
                 "enum",
-                (v: any, allowed: number[]) =>
-                  typeof v === "string" && allowed.some((i) => String(i) === v)
+                (
+                  v: any,
+                  members: [string, string | number][],
+                  allowed: number[],
+                ) => {
+                  if (typeof v !== "string") return v;
+                  const member = members.find(
+                    ([name]) => name === v.toLowerCase(),
+                  );
+                  if (member) return member[1];
+                  return allowed.some((i) => String(i) === v)
                     ? Number(v)
-                    : v,
+                    : v;
+                },
               ],
             ],
           }
