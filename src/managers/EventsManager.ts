@@ -26,7 +26,7 @@ export class EventsManager {
   }
 
   public static loadNative() {
-    EventsManager.load("AntamScript", join(__dirname, "..", "events/native"));
+    EventsManager.load(NativeEventName, join(__dirname, "..", "events/native"));
   }
 
   public load(name: string, ...events: (string | string[])[]): void {

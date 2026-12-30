@@ -19,7 +19,7 @@ class EventsManager {
         EventsManager.Loaded[name][event.name] = event;
     }
     static loadNative() {
-        EventsManager.load("AntamScript", (0, node_path_1.join)(__dirname, "..", "events/native"));
+        EventsManager.load(exports.NativeEventName, (0, node_path_1.join)(__dirname, "..", "events/native"));
     }
     load(name, ...events) {
         for (const eventType of events.flat()) {
