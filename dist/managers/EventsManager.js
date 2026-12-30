@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EventsManager = exports.NativeEventName = void 0;
 const readdir_1 = __importDefault(require("../utils/readdir"));
-const list_1 = __importDefault(require("../events/list"));
+const node_path_1 = require("node:path");
 exports.NativeEventName = "AntamScriptNative";
 class EventsManager {
     client;
@@ -19,7 +19,7 @@ class EventsManager {
         EventsManager.Loaded[name][event.name] = event;
     }
     static loadNative() {
-        this.Loaded[exports.NativeEventName] = Object.fromEntries(list_1.default.map((event) => [event.name, event]));
+        EventsManager.load("AntamScript", (0, node_path_1.join)(__dirname, "..", "events/native"));
     }
     load(name, ...events) {
         for (const eventType of events.flat()) {

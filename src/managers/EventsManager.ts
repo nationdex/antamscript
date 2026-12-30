@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { AntamClient } from "../core/AntamClient";
 import readdir from "../utils/readdir";
-import nativeEvents from "../events/list";
+import { join } from "node:path";
 
 type RegisteredEventHandler = {
   name: string;
@@ -26,9 +26,7 @@ export class EventsManager {
   }
 
   public static loadNative() {
-    this.Loaded[NativeEventName] = Object.fromEntries(
-      nativeEvents.map((event) => [event.name, event]),
-    );
+    EventsManager.load("AntamScript", join(__dirname, "..", "events/native"));
   }
 
   public load(name: string, ...events: (string | string[])[]): void {

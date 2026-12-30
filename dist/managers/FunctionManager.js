@@ -13,7 +13,7 @@ const node_path_1 = require("node:path");
 class FunctionManager {
     static Functions = new Map();
     static loadNative() {
-        FunctionManager.load("AntamScript", (0, node_path_1.join)(__dirname, "..", "native"));
+        FunctionManager.load("AntamScript", (0, node_path_1.join)(__dirname, "..", "functions/native"));
     }
     static load(provider, path) {
         if (!path)

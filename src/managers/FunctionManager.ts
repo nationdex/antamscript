@@ -14,7 +14,10 @@ export class FunctionManager {
   private static readonly Functions = new Map<string, AntamFunction<any>>();
 
   public static loadNative() {
-    FunctionManager.load("AntamScript", join(__dirname, "..", "native"));
+    FunctionManager.load(
+      "AntamScript",
+      join(__dirname, "..", "functions/native"),
+    );
   }
 
   public static load(provider: string, path: string): void;
