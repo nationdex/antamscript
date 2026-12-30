@@ -1,0 +1,1 @@
+{"version":3,"file":"FileReader.d.ts","sourceRoot":"","sources":["../../src/core/FileReader.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,WAAW,EAAE,YAAY,EAAE,MAAM,+BAA+B,CAAC;AAG/E,qBAAa,UAAU;WACP,IAAI,CAAC,CAAC,SAAS,MAAM,GAAG,WAAW,EAC/C,IAAI,EAAE,MAAM,GACX,YAAY,CAAC,CAAC,CAAC,EAAE;IAgBpB,OAAO,CAAC,MAAM,CAAC,gBAAgB;CA+DhC"}

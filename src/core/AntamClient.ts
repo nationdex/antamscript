@@ -20,8 +20,6 @@ import { Context, Scope } from "../structure";
 import type { AntamExtension } from "../structure/antam/AntamExtension";
 import { TranspiledResult, Transpiler } from "./Transpiler";
 
-const require = createRequire(import.meta.url);
-
 export interface IRawAntamClientOptions extends ClientOptions {
   commands?: string;
   functions?: string;
@@ -34,7 +32,10 @@ export interface IRawAntamClientOptions extends ClientOptions {
   extensions?: AntamExtension[];
 }
 
-export interface IAntamClientOptions extends Omit<IRawAntamClientOptions, "prefixes"> {
+export interface IAntamClientOptions extends Omit<
+  IRawAntamClientOptions,
+  "prefixes"
+> {
   prefixes: TranspiledResult[];
 }
 
@@ -71,7 +72,11 @@ export class AntamClient extends Client<true> {
 
   async #init(raw: IRawAntamClientOptions) {
     if (this.options.mobile) {
-      Reflect.set(DefaultWebSocketManagerOptions.identifyProperties, "browser", "Discord iOS");
+      Reflect.set(
+        DefaultWebSocketManagerOptions.identifyProperties,
+        "browser",
+        "Discord iOS",
+      );
     }
 
     FunctionManager.loadNative();
@@ -139,7 +144,9 @@ export class AntamClient extends Client<true> {
       const content = this.options.prefixCaseInsensitive
         ? message.content.toLowerCase()
         : message.content;
-      const candidate = this.options.prefixCaseInsensitive ? prefix.toLowerCase() : prefix;
+      const candidate = this.options.prefixCaseInsensitive
+        ? prefix.toLowerCase()
+        : prefix;
       if (content.startsWith(candidate)) return prefix;
     }
 
@@ -147,6 +154,8 @@ export class AntamClient extends Client<true> {
   }
 
   override login(token?: string | undefined): Promise<string> {
-    return this.#initialization.then(() => super.login(token ?? this.options.token));
+    return this.#initialization.then(() =>
+      super.login(token ?? this.options.token),
+    );
   }
 }

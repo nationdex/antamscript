@@ -1,8 +1,9 @@
 import { lstatSync, readdirSync } from "fs";
-import { join } from "path";
+import { join, resolve } from "path";
 
 export default function readdir(path: string): string[] {
   const arr = new Array<string>();
+  path = resolve(path);
 
   for (const file of readdirSync(path)) {
     const p = join(path, file);

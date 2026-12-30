@@ -16,3 +16,8 @@ coverage
 
 # temp
 .temp
+
+# test-bot
+test-bot
+pnpm-lock.yaml
+pnpm-workspace.yaml

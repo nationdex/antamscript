@@ -1,10 +1,15 @@
 {
   "name": "@nationdex/antamscript",
   "version": "1.0.0",
-  "description": "ForgeScript but B I G, 69x more steroided and powerful, maaaaaan das ist crazy!",
-  "license": "Apache-2.0",
-  "private": true,
-  "type": "module",
+  "description": "A library to bring your Discord bot ideas to life and built to make more possible!",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "homepage": "https://github.com/nationdex/antamscript#readme",
   "repository": {
     "type": "git",
@@ -41,27 +46,35 @@
       "email": "[EMAIL_ADDRESS]"
     }
   ],
+  "license": "Apache-2.0",
   "engines": {
-    "bun": ">=1.4.0",
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "build": "bun build src/index.ts --outdir dist --target node --minify",
-    "dev": "bun run --hot tests/bot/client.ts",
-    "start": "bun run src/index.ts",
-    "test": "bun test",
-    "typecheck": "bun x @ts-blank-space/tsc",
-    "docgen": "bun run build && bun run src/docgen.ts",
-    "prepublish": "bun run docgen"
+    "build": "tsc",
+    "dev": "tsx watch test-bot/client.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "docgen": "pnpm build && node dist/docgen",
+    "prepublishOnly": "pnpm docgen"
   },
   "dependencies": {
-    "discord.js": "^14.27.0",
+    "discord.js": "^14.29.0",
     "uglify-js": "^3.19.3"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/uglify-js": "^3.17.5",
-    "typescript": "^7.0.2"
+    "tsx": "^4.23.17",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,8 @@
+.*
+tests/
+test-bot/
+src/
+metadata/
+pnpm-workspace.yaml
+examples/
+tsconfig.json

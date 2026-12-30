@@ -4,21 +4,16 @@ import { join, relative } from "path";
 import { cwd } from "process";
 import { ArgType, FunctionOutputType } from "../structure";
 
-export interface IMetadataGeneration {
-  /** The absolute path to the functions directory. */
-  functionsAbsolutePath?: string;
+const toSrcPath = (absPath: string) =>
+  relative(cwd(), absPath)
+    .replace(/\\/g, "/")
+    .replace(/^dist\//, "src/");
 
-  /** The absolute path to the events directory. */
-  eventsAbsolutePath?: string;
-
-  /** Metadata folder */
-  metadataFolder?: string;
-}
-
-const toSrcPath = (absPath: string) => relative(cwd(), absPath).replace(/\\/g, "/");
-
-export default async function generateMetadata(options: IMetadataGeneration) {
-  const metadataFolder = options.metadataFolder ?? "metadata";
+export default async function generateMetadata(
+  functionsAbsolutePath: string,
+  eventsAbsolutePath?: string,
+  metadataFolder = "metadata",
+) {
 
   // Ensure metadataFolder exists
   if (!existsSync(metadataFolder)) {
@@ -29,17 +24,15 @@ export default async function generateMetadata(options: IMetadataGeneration) {
   writeFileSync(
     join(metadataFolder, "paths.json"),
     JSON.stringify({
-      function: options.functionsAbsolutePath
-        ? toSrcPath(options.functionsAbsolutePath)
-        : undefined,
-      event: options.eventsAbsolutePath ? toSrcPath(options.eventsAbsolutePath) : undefined,
+      function: toSrcPath(functionsAbsolutePath),
+      event: eventsAbsolutePath ? toSrcPath(eventsAbsolutePath) : undefined,
     }),
   );
 
   // Functions metadata
-  if (options.functionsAbsolutePath) {
-    console.info(`Loading functions from ${options.functionsAbsolutePath}`);
-    FunctionManager.load("Metadata", options.functionsAbsolutePath);
+  if (functionsAbsolutePath) {
+    console.info(`Loading functions from ${functionsAbsolutePath}`);
+    FunctionManager.load("Metadata", functionsAbsolutePath);
     const functionsData = FunctionManager.toJSON();
     // fix ArgType
     const reverse = (t: FunctionOutputType) => {
@@ -68,18 +61,26 @@ export default async function generateMetadata(options: IMetadataGeneration) {
     });
     console.info(`Loaded ${functionsData.length} functions`);
 
-    writeFileSync(join(metadataFolder, "functions.json"), JSON.stringify(functionsData));
+    writeFileSync(
+      join(metadataFolder, "functions.json"),
+      JSON.stringify(functionsData),
+    );
   }
 
   // Events metadata
-  if (options.eventsAbsolutePath) {
-    console.info(`Loading events from ${options.eventsAbsolutePath}`);
-    EventsManager.load("Metadata", options.eventsAbsolutePath);
+  if (eventsAbsolutePath) {
+    console.info(`Loading events from ${eventsAbsolutePath}`);
+    EventsManager.load("Metadata", eventsAbsolutePath);
     const eventsData = EventsManager.toJSON("Metadata");
     console.info(`Loaded ${eventsData.length} events`);
 
-    writeFileSync(join(metadataFolder, "events.json"), JSON.stringify(eventsData));
+    writeFileSync(
+      join(metadataFolder, "events.json"),
+      JSON.stringify(eventsData),
+    );
   }
 
-  console.info(`Metadata successfully generated into "${metadataFolder}" folder.`);
+  console.info(
+    `Metadata successfully generated into "${metadataFolder}" folder.`,
+  );
 }

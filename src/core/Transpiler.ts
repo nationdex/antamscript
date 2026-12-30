@@ -30,8 +30,6 @@ import { PartialDiscordContext } from "../discordjs/typings";
 import { createRequire } from "node:module";
 import { discordContainerFunctionsCode } from "../discordjs/Container";
 
-const require = createRequire(import.meta.url);
-
 export interface ITranspilerOptions {
   scopeData?: {
     functions?: [string, string][];
@@ -959,9 +957,7 @@ export class Transpiler {
                     ([name]) => name === v.toLowerCase(),
                   );
                   if (member) return member[1];
-                  return allowed.some((i) => String(i) === v)
-                    ? Number(v)
-                    : v;
+                  return allowed.some((i) => String(i) === v) ? Number(v) : v;
                 },
               ],
             ],

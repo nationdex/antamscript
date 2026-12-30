@@ -1,26 +1,18 @@
-# 🕶️ AntamScript
+# AntamScript
 
-Meet AntamScript, basically ForgeScript but B I G, 69 times more powerful, maaaaaan das ist crazy!
+AntamScript is a JavaScript library for building Discord bots with a powerful scripting and command system.
 
-## 📥 Installation
+## Installation
+
+Install AntamScript with pnpm:
 
 ```bash
-# Node.js (NPM)
-npm install @nationdex/antamscript
-
-# PNPM
 pnpm add @nationdex/antamscript
-
-# Yarn
-yarn add @nationdex/antamscript
-
-# Bun
-bun add @nationdex/antamscript
 ```
 
-### Client initialization
+## Quick start
 
-Create `bot.ts` file
+Create a `bot.ts` file:
 
 ```ts
 import { AntamClient } from "@nationdex/antamscript";
@@ -30,45 +22,29 @@ const client = new AntamClient({
   intents: ["Guilds", "GuildMessages", "MessageContent"],
   prefixes: ["!"],
 });
+
 client.commands.add({
   type: "messageCreate",
   name: "ping",
   code: "pong! $pingms",
 });
+
 await client.login(process.env.DISCORD_TOKEN);
 ```
 
-Then run the code using `bun run bot.ts`
+## Contributing
 
-## 🛠️ Development
+Development setup, scripts, and contribution guidelines are available in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```bash
-# Clone the repository through Git.
-git clone https://github.com/nationdex/antamscript.git
+## Maintainers
 
-# Install all modules for AntamScript.
-bun install --frozen-lockfile
+| Maintainer | Role               |
+| ---------- | ------------------ |
+| ariel-aram | Founder/Leader     |
+| adidotzip  | Frontend Developer |
+| user-lezi  | Backend Developer  |
+| Kino7916   | Backend Developer  |
 
-# Build the project to dist.
-bun run scripts/fnLoader.ts
-bun run build
+## License
 
-# Type check with TypeScript.
-bun run typecheck
-
-# Run the test suite.
-bun test
-```
-
-### 👷 Maintainers
-
-| Maintainers | Roles              |
-| ----------- | ------------------ |
-| ariel-aram  | Founder/Leader     |
-| adidotzip   | Frontend Developer |
-| user-lezi   | Backend Developer  |
-| Kino7916    | Backend Developer  |
-
-## ⚖️ License
-
-This project is licensed under the terms of the **Apache-2.0** license.
+This project is licensed under the Apache-2.0 license. See [LICENSE](LICENSE).
