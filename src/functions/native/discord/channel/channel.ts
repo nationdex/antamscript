@@ -1,10 +1,10 @@
-import { Channel } from "discord.js";
-import { AntamClient } from "../../../../core";
+import { getDiscordImportedFunctions } from "../../../../discordjs/imported";
 import {
-  GetDiscordImportedFunctionType,
-  getDiscordImportedFunctions,
-} from "../../../../discordjs/imported";
-import { AllowedArgTypePreset, AntamFunction, ArgType, FunctionType } from "../../../../structure";
+  AllowedArgTypePreset,
+  AntamFunction,
+  ArgType,
+  FunctionType,
+} from "../../../../structure";
 
 export default new AntamFunction({
   name: "channel",
@@ -25,18 +25,10 @@ export default new AntamFunction({
   ],
   importFunctions: getDiscordImportedFunctions("findChannelByID"),
   transpile(ctx, [chnl]) {
-    const code = this.code.fn<
-      [GetDiscordImportedFunctionType<"findChannelByID">, AntamClient, Channel]
-    >(
-      [
-        "f$findChannelByID",
-        this.code.reserved("client"),
-        `${chnl.code} ?? ${this.code.reserved("discord")}.channel`,
-      ],
-      (f, client, chnl) => {
-        return f(client, chnl) ?? null;
-      },
+    return this.success(
+      ctx,
+      ArgType.Channel,
+      `(f$findChannelByID(${this.code.reserved("client")}, ${chnl.code} ?? ${this.code.reserved("discord")}.channel) ?? null)`,
     );
-    return this.success(ctx, ArgType.Channel, code);
   },
 });

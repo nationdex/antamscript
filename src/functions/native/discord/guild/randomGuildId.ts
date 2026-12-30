@@ -1,4 +1,3 @@
-import type { AntamClient } from "../../../../core";
 import { AntamFunction, ArgType, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
@@ -7,10 +6,10 @@ export default new AntamFunction({
   type: FunctionType.Getter,
   output: ArgType.Snowflake,
   transpile(ctx) {
-    const code = this.code.fn<AntamClient>(
-      [this.code.reserved("client")],
-      (client) => client.guilds.cache.random()?.id ?? null,
+    return this.success(
+      ctx,
+      ArgType.Snowflake,
+      `${this.code.reserved("client")}.guilds.cache.random()?.id ?? null`,
     );
-    return this.success(ctx, ArgType.Snowflake, code);
   },
 });

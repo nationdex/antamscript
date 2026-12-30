@@ -2,10 +2,10 @@
 import fn0 from "./allChannelCount";
 import fn1 from "./channel";
 import fn2 from "./channelID";
-import fn3 from "./channelIds";
+import fn3 from "./channelIDs";
 import fn4 from "./channelName";
-import fn5 from "./guildChannelIds";
-import fn6 from "./randomChannelId";
+import fn5 from "./guildChannelIDs";
+import fn6 from "./randomChannelID";
 import fn7 from "./sendMessage";
 
 export default [fn0, fn1, fn2, fn3, fn4, fn5, fn6, fn7];

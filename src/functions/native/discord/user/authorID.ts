@@ -8,10 +8,10 @@ export default new AntamFunction({
   type: FunctionType.Getter,
   output: ArgType.Snowflake,
   transpile(ctx) {
-    const code = this.code.fn<Message>(
-      [`${this.code.reserved("discord")}.message`],
-      (message) => message.author.id,
+    return this.success(
+      ctx,
+      ArgType.Snowflake,
+      `${this.code.reserved("discord")}.message.author.id`,
     );
-    return this.success(ctx, ArgType.Snowflake, code);
   },
 });

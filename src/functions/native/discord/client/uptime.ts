@@ -8,10 +8,10 @@ export default new AntamFunction({
   type: FunctionType.Getter,
   output: ArgType.Number,
   transpile(ctx) {
-    const code = this.code.fn<AntamClient>(
-      [this.code.reserved("client")],
-      (client) => client.uptime,
+    return this.success(
+      ctx,
+      ArgType.Number,
+      `${this.code.reserved("client")}.uptime`,
     );
-    return this.success(ctx, ArgType.Number, code);
   },
 });

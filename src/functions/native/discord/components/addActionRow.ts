@@ -1,4 +1,3 @@
-import type { GetDiscordContainerFunctionType } from "../../../../discordjs/Container";
 import { AntamFunction, FunctionType } from "../../../../structure";
 
 export default new AntamFunction({
@@ -10,9 +9,6 @@ export default new AntamFunction({
   importFunctions: [],
   transpile(ctx) {
     ctx.flagDiscordContainerFunctions();
-    const code = this.code.fn<
-      GetDiscordContainerFunctionType<"addActionRow">
-    >(["discord$addActionRow"], (addActionRow) => addActionRow());
-    return this.success(ctx, "void", code);
+    return this.success(ctx, "void", `discord$addActionRow()`);
   },
 });

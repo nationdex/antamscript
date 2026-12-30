@@ -2,12 +2,13 @@
 import category0 from "./api";
 import category1 from "./channel";
 import category2 from "./client";
-import category3 from "./embed";
-import category4 from "./guild";
-import category5 from "./member";
-import category6 from "./mention";
-import category7 from "./message";
-import category8 from "./user";
+import category3 from "./components";
+import category4 from "./embed";
+import category5 from "./guild";
+import category6 from "./member";
+import category7 from "./mention";
+import category8 from "./message";
+import category9 from "./user";
 
 export default [
   ...category0,
@@ -19,4 +20,5 @@ export default [
   ...category6,
   ...category7,
   ...category8,
+  ...category9,
 ];

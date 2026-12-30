@@ -1,5 +1,4 @@
 import { ButtonStyle } from "discord.js";
-import type { GetDiscordContainerFunctionType } from "../../../../discordjs/Container";
 import {
   AllowedArgTypePreset,
   AntamFunction,
@@ -54,25 +53,11 @@ export default new AntamFunction({
   importFunctions: [],
   transpile(ctx, [customId, label, style, disabled]) {
     ctx.flagDiscordContainerFunctions();
-    const code = this.code.fn<
-      [
-        GetDiscordContainerFunctionType<"addButton">,
-        string,
-        string,
-        ButtonStyle | string | undefined | null,
-        boolean | undefined | null,
-      ]
-    >(
-      [
-        "discord$addButton",
-        label.code,
-        customId.code,
-        style.code,
-        disabled.code,
-      ],
-      (addButton, label, customId, style, disabled) =>
-        addButton(label, customId, style, disabled),
+
+    return this.success(
+      ctx,
+      "void",
+      `discord$addButton(${label.code}, ${customId.code}, ${style.code}, ${disabled.code})`,
     );
-    return this.success(ctx, "void", code);
   },
 });
