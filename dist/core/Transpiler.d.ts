@@ -3,6 +3,11 @@ import type { AntamClient } from "./AntamClient";
 import type { BaseCommand } from "../structure/base/BaseCommand";
 import { type IGlobalFunctionConfig, type ParsedResult } from "./Parser";
 import { PartialDiscordContext } from "../discordjs/typings";
+export declare enum TextBehavior {
+    Top = 0,
+    Literal = 1,
+    Ignore = 2
+}
 export interface ITranspilerOptions {
     scopeData?: {
         functions?: [string, string][];

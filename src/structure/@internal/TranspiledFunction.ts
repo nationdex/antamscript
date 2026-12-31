@@ -1,6 +1,6 @@
 import { inspect } from "util";
-import { AntamFunction, FunctionOutputType } from "..";
-import { FunctionNode, FunctionOperator } from "../../core";
+import { AntamFunction, FunctionOutputType, FunctionType } from "..";
+import { FunctionNode, FunctionOperator, TextBehavior } from "../../core";
 import { Node, Parser } from "../../core/Parser";
 import { FunctionManager } from "../../managers";
 import { ArgType, getArgName, IArg, UnwrapArgs } from "./Arg";
@@ -15,7 +15,8 @@ export type WrappedConditionCode = (lhs: unknown, rhs: unknown) => string;
 
 export interface ITranspiledFunction {
   node: FunctionNode;
-  fields: null | (ITranspiledFunctionField | ITranspiledFunctionConditionField)[];
+  fields:
+    null | (ITranspiledFunctionField | ITranspiledFunctionConditionField)[];
 }
 
 export interface ITranspiledFunctionField {
@@ -36,20 +37,40 @@ export enum OperatorType {
   None = "unknown",
 }
 
-export const Operators = new Set<OperatorType>(Object.values(OperatorType) as OperatorType[]);
+export const Operators = new Set<OperatorType>(
+  Object.values(OperatorType) as OperatorType[],
+);
 
 export const Conditions: Record<OperatorType, WrappedConditionCode> = {
   unknown: (lhs) => `Boolean(${lhs})`,
-  "!=": (lhs, rhs) => Code.comparisonExpression([lhs, false], [rhs, false], "!=="),
-  "==": (lhs, rhs) => Code.comparisonExpression([lhs, false], [rhs, false], "=="),
+  "!=": (lhs, rhs) =>
+    Code.comparisonExpression([lhs, false], [rhs, false], "!=="),
+  "==": (lhs, rhs) =>
+    Code.comparisonExpression([lhs, false], [rhs, false], "=="),
   "<": (lhs, rhs) =>
-    Code.comparisonExpression([`Number(${lhs})`, false], [`Number(${rhs})`, false], "<"),
+    Code.comparisonExpression(
+      [`Number(${lhs})`, false],
+      [`Number(${rhs})`, false],
+      "<",
+    ),
   "<=": (lhs, rhs) =>
-    Code.comparisonExpression([`Number(${lhs})`, false], [`Number(${rhs})`, false], "<="),
+    Code.comparisonExpression(
+      [`Number(${lhs})`, false],
+      [`Number(${rhs})`, false],
+      "<=",
+    ),
   ">": (lhs, rhs) =>
-    Code.comparisonExpression([`Number(${lhs})`, false], [`Number(${rhs})`, false], ">"),
+    Code.comparisonExpression(
+      [`Number(${lhs})`, false],
+      [`Number(${rhs})`, false],
+      ">",
+    ),
   ">=": (lhs, rhs) =>
-    Code.comparisonExpression([`Number(${lhs})`, false], [`Number(${rhs})`, false], ">="),
+    Code.comparisonExpression(
+      [`Number(${lhs})`, false],
+      [`Number(${rhs})`, false],
+      ">=",
+    ),
 };
 
 export interface ITranspiledFunctionConditionField {
@@ -141,7 +162,7 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
   public async transpileCodeArg(
     n: number,
     ctx: Context,
-    appendToContext = false,
+    textBehavior: TextBehavior = TextBehavior.Literal,
   ): Promise<{ declarations: string[]; code: string } | null> {
     const field = this.data.fields?.[n] as ITranspiledFunctionField | undefined;
     if (!field || !field.arg.raw || !field.nodes) return null;
@@ -152,20 +173,25 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
     const result = await Transpiler["execute"](
       { ast: field.nodes, fns: new Set() },
       ctx,
-      appendToContext,
+      textBehavior,
     );
 
     return { declarations: [], code: result.code };
   }
 
   public error(ctx: Context, err: Error | string): Return<ReturnType.Error> {
-    if (typeof err === "string") err = new AntamError(this, ErrorType.Custom, err);
+    if (typeof err === "string")
+      err = new AntamError(this, ErrorType.Custom, err);
     return new Return(ReturnType.Error, "void", err, ctx);
   }
 
   public async execute(ctx: Context): Promise<Return> {
-    this.fn.importFunctions.forEach(([name, f]) => ctx.scope.addFunction(name, f));
-    this.fn.importModules.forEach(([name, mod]) => ctx.scope.modules.set(name, mod));
+    this.fn.importFunctions.forEach(([name, f]) =>
+      ctx.scope.addFunction(name, f),
+    );
+    this.fn.importModules.forEach(([name, mod]) =>
+      ctx.scope.modules.set(name, mod),
+    );
     const resolved = await this.resolveArgs(ctx);
     if (!resolved.success) return resolved;
     return this.fn.transpile.call(this, ctx, resolved.value as UnwrapArgs<T>);
@@ -246,7 +272,11 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
     valueType: FunctionOutputType,
     code: ReturnValue<ReturnType.Success> = null,
   ) {
-    let out = this.isNegated() ? "void" : this.isCount() ? ArgType.Number : valueType;
+    let out = this.isNegated()
+      ? "void"
+      : this.isCount()
+        ? ArgType.Number
+        : valueType;
     let countCode: string | null = null,
       negatedCode: string | null = null;
 
@@ -257,7 +287,9 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
     } else if (
       this.isCount() &&
       this.countOperatorSplitter() &&
-      (valueType == ArgType.String || valueType == ArgType.Json || valueType == ArgType.Unknown)
+      (valueType == ArgType.String ||
+        valueType == ArgType.Json ||
+        valueType == ArgType.Unknown)
     ) {
       countCode = `(() => f$countOperator(${code}, ${Code.stringLiteral(this.countOperatorSplitter() ?? ",")}))()`;
       ctx.scope.addFunction(
@@ -296,15 +328,21 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
   }
 
   public isNegated() {
-    return !!this.data.node.operators.find((o) => o.type == FunctionOperator.Negate);
+    return !!this.data.node.operators.find(
+      (o) => o.type == FunctionOperator.Negate,
+    );
   }
 
   public isSilent() {
-    return !!this.data.node.operators.find((o) => o.type == FunctionOperator.Silent);
+    return !!this.data.node.operators.find(
+      (o) => o.type == FunctionOperator.Silent,
+    );
   }
 
   public isCount() {
-    return !!this.data.node.operators.find((o) => o.type == FunctionOperator.Count);
+    return !!this.data.node.operators.find(
+      (o) => o.type == FunctionOperator.Count,
+    );
   }
 
   public countOperatorSplitter() {
@@ -317,7 +355,9 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
   }
 
   public isCasted() {
-    return !!this.data.node.operators.find((o) => o.type == FunctionOperator.Cast);
+    return !!this.data.node.operators.find(
+      (o) => o.type == FunctionOperator.Cast,
+    );
   }
 
   public castType(): ArgType | undefined {
@@ -333,7 +373,9 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
       if (num in ArgType) return num as ArgType;
     }
 
-    const key = Object.keys(ArgType).find((k) => k.toLowerCase() === rawType.toLowerCase());
+    const key = Object.keys(ArgType).find(
+      (k) => k.toLowerCase() === rawType.toLowerCase(),
+    );
     if (key && typeof (ArgType as any)[key] === "number") {
       return (ArgType as any)[key] as ArgType;
     }

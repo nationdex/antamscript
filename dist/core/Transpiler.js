@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Transpiler = void 0;
+exports.Transpiler = exports.TextBehavior = void 0;
 const managers_1 = require("../managers");
 const structure_1 = require("../structure");
 const TranspiledFunction_1 = require("../structure/@internal/TranspiledFunction");
@@ -8,6 +8,12 @@ const minifyCode_1 = require("../utils/minifyCode");
 const parseData_1 = require("../utils/parseData");
 const Parser_1 = require("./Parser");
 const Container_1 = require("../discordjs/Container");
+var TextBehavior;
+(function (TextBehavior) {
+    TextBehavior[TextBehavior["Top"] = 0] = "Top";
+    TextBehavior[TextBehavior["Literal"] = 1] = "Literal";
+    TextBehavior[TextBehavior["Ignore"] = 2] = "Ignore";
+})(TextBehavior || (exports.TextBehavior = TextBehavior = {}));
 const colorNames = {
     aqua: 0x00ffff,
     black: 0x000000,
@@ -85,7 +91,7 @@ class Transpiler {
         }
         let transpiledCode;
         if (parsed.fns.size && parsed.ast.length) {
-            const res = await Transpiler.execute(parsed, ctx, true, code);
+            const res = await Transpiler.execute(parsed, ctx, TextBehavior.Top, code);
             const D = structure_1.Code.reservedNames.data;
             const bindings = Object.entries(Transpiler.DataKeys).map(([name, key]) => `const ${name} = ${D}.${key};`);
             if (res.requestDiscordContainer)
@@ -156,17 +162,18 @@ class Transpiler {
             parsed,
         };
     }
-    static async execute(parsed, ctx, top = true, source = "") {
+    static async execute(parsed, ctx, textBehiavour = TextBehavior.Top, source = "") {
         const fromData = new Set();
-        if (top)
+        if (textBehiavour === TextBehavior.Top)
             fromData.add(structure_1.Code.reservedNames.context);
         const body = [];
         let requestDiscordContainer = false;
         for (const node of parsed.ast) {
             if (node.type === "text") {
-                body.push(top
-                    ? structure_1.Code.contextContent.append(node.raw)
-                    : structure_1.Code.stringLiteral(node.raw));
+                if (textBehiavour !== TextBehavior.Ignore)
+                    body.push(textBehiavour === TextBehavior.Top
+                        ? structure_1.Code.contextContent.append(node.raw)
+                        : structure_1.Code.stringLiteral(node.raw));
                 continue;
             }
             const pre = [];
@@ -190,7 +197,8 @@ class Transpiler {
                         statements.push(statement);
                     }
                     else {
-                        if (top && fn.fn.data.type !== structure_1.FunctionType.Declaration)
+                        if (textBehiavour === TextBehavior.Top &&
+                            fn.fn.data.type !== structure_1.FunctionType.Declaration)
                             statements.push(structure_1.Code.contextContent.appendExpr(out));
                         else
                             statements.push(out);

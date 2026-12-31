@@ -16,6 +16,23 @@ declare const _default: AntamFunction<[{
     allow: ArgType[];
     raw: true;
     save: false;
+}, {
+    name: string;
+    description: string;
+    rest: false;
+    required: false;
+    type: ArgType.String;
+    allow: ArgType.String[];
+    raw: true;
+    save: false;
+}, {
+    name: string;
+    description: string;
+    rest: false;
+    required: false;
+    type: ArgType.Boolean;
+    allow: ArgType.Boolean[];
+    save: false;
 }]>;
 export default _default;
 //# sourceMappingURL=loop.d.ts.map

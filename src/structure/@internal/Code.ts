@@ -24,7 +24,10 @@ export class Code {
     return `${keyword ? keyword + " " : ""}${Code.escapeVariableName(name)} ${value !== undefined ? "= " + value : ""};`;
   }
 
-  static propertyAccess(object: string, ...properties: (string | number)[]): string {
+  static propertyAccess(
+    object: string,
+    ...properties: (string | number)[]
+  ): string {
     return `${Code.parenthesize(object)}${properties.map((p) => `[${typeof p === "string" ? Code.stringLiteral(p) : p}]`).join("")}`;
   }
 
@@ -55,7 +58,9 @@ export class Code {
         : Code.propertyAccess(code, method);
     return Code.callExpression(
       methodAccess,
-      args?.map((arg) => (arg.string ? Code.stringLiteral(arg.value) : arg.value)),
+      args?.map((arg) =>
+        arg.string ? Code.stringLiteral(arg.value) : arg.value,
+      ),
     );
   }
 
@@ -93,7 +98,10 @@ export class Code {
     },
   };
 
-  static joinArguments(argsArrayCode: string, sep = Parser.GlobalFunctionConfig.argSplitter) {
+  static joinArguments(
+    argsArrayCode: string,
+    sep = Parser.GlobalFunctionConfig.argSplitter,
+  ) {
     return `${Code.parenthesize(argsArrayCode)}.join(${Code.stringLiteral(sep)})`;
   }
 
@@ -122,9 +130,17 @@ export class Code {
     return name;
   }
 
-  static forLoop(iterations: number | string, body: string) {
-    const index = Code.randomVariable();
-    return `for(let ${index} = 0;${index} < Number(${iterations}); ${index}++) { ${body} }`;
+  static forLoop(
+    iterations: number | string,
+    body: string,
+    ascending: string | boolean = true,
+    index = Code.randomVariable(),
+  ) {
+    return `let ${index} = (${ascending} == true ? 0 : Number(${iterations}) - 1); for(; ${ascending} == true ? ${index} < Number(${iterations}) : ${index} >= 0; ${ascending} == true ? ${index}++ : ${index}--) { ${body} }`;
+  }
+
+  static while(condition: string, body: string) {
+    return `while(${condition}) { ${body} }`;
   }
 
   static unwrapString(value: string) {
@@ -145,10 +161,16 @@ export class Code {
   }
 
   static getEnvironment(...keys: string[]) {
-    return this.callExpression(`${this.reservedNames.context}.scope.getEnvironment`, keys);
+    return this.callExpression(
+      `${this.reservedNames.context}.scope.getEnvironment`,
+      keys,
+    );
   }
   static setEnvironment(key: string, value: string) {
-    return this.callExpression(`${this.reservedNames.context}.scope.setEnvironment`, [key, value]);
+    return this.callExpression(
+      `${this.reservedNames.context}.scope.setEnvironment`,
+      [key, value],
+    );
   }
 
   static reserved(key: keyof (typeof Code)["reservedNames"]) {

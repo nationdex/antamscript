@@ -30,6 +30,12 @@ import { PartialDiscordContext } from "../discordjs/typings";
 import { createRequire } from "node:module";
 import { discordContainerFunctionsCode } from "../discordjs/Container";
 
+export enum TextBehavior {
+  Top,
+  Literal,
+  Ignore,
+}
+
 export interface ITranspilerOptions {
   scopeData?: {
     functions?: [string, string][];
@@ -168,7 +174,7 @@ export class Transpiler {
 
     let transpiledCode: string;
     if (parsed.fns.size && parsed.ast.length) {
-      const res = await Transpiler.execute(parsed, ctx, true, code);
+      const res = await Transpiler.execute(parsed, ctx, TextBehavior.Top, code);
 
       const D = Code.reservedNames.data;
       const bindings = Object.entries(Transpiler.DataKeys).map(
@@ -259,7 +265,7 @@ export class Transpiler {
   private static async execute(
     parsed: ParsedResult,
     ctx: Context,
-    top = true,
+    textBehiavour: TextBehavior = TextBehavior.Top,
     source = "",
   ): Promise<{
     code: string;
@@ -268,17 +274,19 @@ export class Transpiler {
     requestDiscordContainer: boolean;
   }> {
     const fromData = new Set<string>();
-    if (top) fromData.add(Code.reservedNames.context);
+    if (textBehiavour === TextBehavior.Top)
+      fromData.add(Code.reservedNames.context);
     const body: string[] = [];
     let requestDiscordContainer = false;
 
     for (const node of parsed.ast) {
       if (node.type === "text") {
-        body.push(
-          top
-            ? Code.contextContent.append(node.raw)
-            : Code.stringLiteral(node.raw),
-        );
+        if (textBehiavour !== TextBehavior.Ignore)
+          body.push(
+            textBehiavour === TextBehavior.Top
+              ? Code.contextContent.append(node.raw)
+              : Code.stringLiteral(node.raw),
+          );
         continue;
       }
 
@@ -305,7 +313,10 @@ export class Transpiler {
             const statement = out.trimEnd().endsWith(";") ? out : `${out};`;
             statements.push(statement);
           } else {
-            if (top && fn.fn.data.type !== FunctionType.Declaration)
+            if (
+              textBehiavour === TextBehavior.Top &&
+              fn.fn.data.type !== FunctionType.Declaration
+            )
               statements.push(Code.contextContent.appendExpr(out));
             else statements.push(out);
           }

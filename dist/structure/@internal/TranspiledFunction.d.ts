@@ -1,5 +1,5 @@
 import { AntamFunction, FunctionOutputType } from "..";
-import { FunctionNode } from "../../core";
+import { FunctionNode, TextBehavior } from "../../core";
 import { Node } from "../../core/Parser";
 import { ArgType, IArg } from "./Arg";
 import { Code } from "./Code";
@@ -76,7 +76,7 @@ export declare class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
      * @param n - The argument index (must be a raw argument)
      * @param ctx - The current transpilation context
      */
-    transpileCodeArg(n: number, ctx: Context, appendToContext?: boolean): Promise<{
+    transpileCodeArg(n: number, ctx: Context, textBehavior?: TextBehavior): Promise<{
         declarations: string[];
         code: string;
     } | null>;

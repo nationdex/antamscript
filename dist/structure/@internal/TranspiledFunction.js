@@ -121,14 +121,14 @@ class TranspiledFunction {
      * @param n - The argument index (must be a raw argument)
      * @param ctx - The current transpilation context
      */
-    async transpileCodeArg(n, ctx, appendToContext = false) {
+    async transpileCodeArg(n, ctx, textBehavior = core_1.TextBehavior.Literal) {
         const field = this.data.fields?.[n];
         if (!field || !field.arg.raw || !field.nodes)
             return null;
         // Lazy import to avoid circular deps at module load time
         const { Transpiler } = await Promise.resolve().then(() => __importStar(require("../../core/Transpiler")));
         // @ts-ignore – access private helper
-        const result = await Transpiler["execute"]({ ast: field.nodes, fns: new Set() }, ctx, appendToContext);
+        const result = await Transpiler["execute"]({ ast: field.nodes, fns: new Set() }, ctx, textBehavior);
         return { declarations: [], code: result.code };
     }
     error(ctx, err) {
@@ -183,7 +183,11 @@ class TranspiledFunction {
             : JSON.stringify(value.json, (key, val) => (typeof val === "bigint" ? val.toString() : val), value.space));
     }
     success(ctx, valueType, code = null) {
-        let out = this.isNegated() ? "void" : this.isCount() ? Arg_1.ArgType.Number : valueType;
+        let out = this.isNegated()
+            ? "void"
+            : this.isCount()
+                ? Arg_1.ArgType.Number
+                : valueType;
         let countCode = null, negatedCode = null;
         if (this.isNegated()) {
             negatedCode = this.fn.async
@@ -192,7 +196,9 @@ class TranspiledFunction {
         }
         else if (this.isCount() &&
             this.countOperatorSplitter() &&
-            (valueType == Arg_1.ArgType.String || valueType == Arg_1.ArgType.Json || valueType == Arg_1.ArgType.Unknown)) {
+            (valueType == Arg_1.ArgType.String ||
+                valueType == Arg_1.ArgType.Json ||
+                valueType == Arg_1.ArgType.Unknown)) {
             countCode = `(() => f$countOperator(${code}, ${Code_1.Code.stringLiteral(this.countOperatorSplitter() ?? ",")}))()`;
             ctx.scope.addFunction("countOperator", `(arg, sep) => { const count = (v) => Array.isArray(v) ? v.length : v.split(sep).length; return typeof arg == "function" ? () => { let v = arg(); return count(v); } : count(arg); }`);
         }

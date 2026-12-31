@@ -34,7 +34,8 @@ export declare class Code {
     static joinArguments(argsArrayCode: string, sep?: string): string;
     static comparisonExpression(lhs: [unknown, boolean?], rhs: [unknown, boolean?], operator: string): string;
     static randomVariable(length?: number): string;
-    static forLoop(iterations: number | string, body: string): string;
+    static forLoop(iterations: number | string, body: string, ascending?: string | boolean, index?: string): string;
+    static while(condition: string, body: string): string;
     static unwrapString(value: string): string;
     static isStringWrapped(value: string): boolean;
     static variablePlaceholder(name: string): string;

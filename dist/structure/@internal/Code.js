@@ -34,7 +34,7 @@ class Code {
         const methodAccess = opts.stringMethod === false
             ? `${Code.parenthesize(code)}[${method}]`
             : Code.propertyAccess(code, method);
-        return Code.callExpression(methodAccess, args?.map((arg) => (arg.string ? Code.stringLiteral(arg.value) : arg.value)));
+        return Code.callExpression(methodAccess, args?.map((arg) => arg.string ? Code.stringLiteral(arg.value) : arg.value));
     }
     static module(id) {
         return `mod_${id.replace(/[^a-zA-Z0-9_]/g, "_")}`;
@@ -82,9 +82,11 @@ class Code {
         }
         return name;
     }
-    static forLoop(iterations, body) {
-        const index = Code.randomVariable();
-        return `for(let ${index} = 0;${index} < Number(${iterations}); ${index}++) { ${body} }`;
+    static forLoop(iterations, body, ascending = true, index = Code.randomVariable()) {
+        return `let ${index} = (${ascending} == true ? 0 : Number(${iterations}) - 1); for(; ${ascending} == true ? ${index} < Number(${iterations}) : ${index} >= 0; ${ascending} == true ? ${index}++ : ${index}--) { ${body} }`;
+    }
+    static while(condition, body) {
+        return `while(${condition}) { ${body} }`;
     }
     static unwrapString(value) {
         return Code.isStringWrapped(value) ? JSON.parse(value) : value;

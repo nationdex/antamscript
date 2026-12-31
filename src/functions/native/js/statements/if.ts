@@ -1,3 +1,4 @@
+import { TextBehavior } from "../../../../core";
 import {
   AntamFunction,
   ArgType,
@@ -46,16 +47,19 @@ export default new AntamFunction({
   ],
 
   async transpile(ctx: Context, [conditionArg]) {
-    const thenBody = await this.transpileCodeArg(1, ctx, true);
-    if (!thenBody) return this.error(ctx, `"if" failed to transpile then-branch`);
+    const thenBody = await this.transpileCodeArg(1, ctx, TextBehavior.Top);
+    if (!thenBody)
+      return this.error(ctx, `"if" failed to transpile then-branch`);
 
-    const thenCode = [thenBody.declarations.join("\n"), thenBody.code].filter(Boolean).join("\n");
+    const thenCode = [thenBody.declarations.join("\n"), thenBody.code]
+      .filter(Boolean)
+      .join("\n");
 
     let code = `if (${conditionArg.code}) { ${thenCode} }`;
 
     // Optional else branch
     if (this.hasField(2)) {
-      const elseBody = await this.transpileCodeArg(2, ctx, true);
+      const elseBody = await this.transpileCodeArg(2, ctx, TextBehavior.Top);
       if (elseBody) {
         const elseCode = [elseBody.declarations.join("\n"), elseBody.code]
           .filter(Boolean)
