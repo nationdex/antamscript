@@ -101,7 +101,7 @@ export default new DiscordEventHandler({
       const commands = this.commands
         .get("interactionCreate")
         .filter((command) => {
-          const commandName = command.name;
+          const commandName = command.data.name;
 
           return commandName ? customId === commandName : true;
         });
