@@ -5,6 +5,7 @@ import type {
   BaseChannel,
   Channel,
   MessageComponentInteraction,
+  CommandInteraction,
 } from "discord.js";
 
 export interface IDiscordContext {
@@ -13,7 +14,7 @@ export interface IDiscordContext {
   user: User;
   guild: Guild | null;
   channel: Channel | null;
-  interaction?: MessageComponentInteraction;
+  interaction?: MessageComponentInteraction | CommandInteraction;
 }
 
 export type PartialDiscordContext = Partial<IDiscordContext>;

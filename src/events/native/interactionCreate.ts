@@ -8,10 +8,87 @@ import { Context, Scope } from "../../structure";
 
 export default new DiscordEventHandler({
   name: "interactionCreate",
-  description: "Runs commands for buttons and other message components",
+  description: "Runs slash commands and handles message components",
   intents: ["Guilds"],
 
   listener: async function (interaction) {
+    if (
+      typeof interaction.isChatInputCommand === "function" &&
+      interaction.isChatInputCommand()
+    ) {
+      const command = this.applicationCommands.get(interaction.commandName);
+      if (!command) return;
+
+      const ctx = new Context({ scope: Scope.globalScope() });
+      try {
+        const transpiled =
+          command.transpiled ??
+          (await (command.transpiledPromise ?? Promise.resolve(null)));
+        if (!transpiled) return;
+        const result = (await transpiled.run({
+          ctx,
+          client: this,
+          command: null,
+          discord: {
+            interaction,
+            user: interaction.user,
+            guild: interaction.guild,
+            channel: interaction.channel,
+            args: [],
+          },
+        })) as Context;
+        const options = getDiscordContainerMessageOptions(
+          result.discordContainer,
+          result.content,
+        );
+        const { flags: _flags, ...messageOptions } = options;
+        if (!result.interactionResponseSent && hasDiscordContainerMessage(options)) {
+          if (interaction.deferred) {
+            await interaction.editReply(messageOptions);
+          } else if (interaction.replied) {
+            await interaction.followUp({
+              ...messageOptions,
+              ...(result.ephemeral ? { flags: "Ephemeral" as const } : {}),
+            });
+          } else {
+            await interaction.reply({
+              ...messageOptions,
+              ...(result.ephemeral ? { flags: "Ephemeral" as const } : {}),
+            });
+          }
+        } else if (
+          !result.interactionResponseSent &&
+          !interaction.deferred &&
+          !interaction.replied
+        ) {
+          await interaction.deferReply(
+            result.ephemeral ? { flags: "Ephemeral" } : undefined,
+          );
+        }
+      } catch (error) {
+        console.error(`Application command "${interaction.commandName}" failed:`, error);
+        const message = error instanceof Error ? error.message : String(error);
+        try {
+          if (interaction.deferred) {
+            await interaction.editReply(`An error occurred: ${message}`);
+          } else if (interaction.replied) {
+            await interaction.followUp(`An error occurred: ${message}`);
+          } else {
+            await interaction.reply({
+              content: `An error occurred: ${message}`,
+              ...(ctx.ephemeral ? { flags: "Ephemeral" as const } : {}),
+            });
+          }
+        } catch (responseError) {
+          console.error(
+            `Failed to respond to application command "${interaction.commandName}":`,
+            responseError,
+          );
+        }
+      }
+      return;
+    }
+
     if (!interaction.isMessageComponent()) return;
 
     const rawName = interaction.customId;
@@ -63,8 +140,15 @@ export default new DiscordEventHandler({
         })) as Context;
         const options = getDiscordContainerMessageOptions(result.discordContainer, result.content);
 
-        if (hasDiscordContainerMessage(options)) {
-          await interaction.followUp(options);
+        if (
+          !result.interactionResponseSent &&
+          hasDiscordContainerMessage(options)
+        ) {
+          const { flags: _flags, ...messageOptions } = options;
+          await interaction.followUp({
+            ...messageOptions,
+            ...(result.ephemeral ? { flags: "Ephemeral" as const } : {}),
+          });
         }
       } catch (error) {
         console.error(`Command "${command.name}" failed:`, error);

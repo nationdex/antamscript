@@ -3,6 +3,66 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ImportedDiscordFunctions = void 0;
 exports.getDiscordImportedFunctions = getDiscordImportedFunctions;
 exports.ImportedDiscordFunctions = {
+    deferInteraction: async (ctx, interaction) => {
+        if (!interaction)
+            return ctx.customError("$defer requires an interaction.");
+        if (interaction.deferred || interaction.replied)
+            return;
+        await interaction.deferReply(ctx.ephemeral ? { flags: "Ephemeral" } : undefined);
+    },
+    deferInteractionUpdate: async (ctx, interaction) => {
+        if (!interaction)
+            return ctx.customError("$deferUpdate requires an interaction.");
+        if (!("deferUpdate" in interaction)) {
+            return ctx.customError("$deferUpdate can only be used with a message component.");
+        }
+        if (interaction.deferred || interaction.replied)
+            return;
+        await interaction.deferUpdate();
+    },
+    interactionReply: async (ctx, interaction, content, returnMessageID) => {
+        if (!interaction)
+            return ctx.customError("$interactionReply requires an interaction.");
+        const replyOptions = ctx.ephemeral
+            ? { content, flags: "Ephemeral" }
+            : { content };
+        const message = interaction.deferred
+            ? await interaction.editReply(content)
+            : interaction.replied
+                ? await interaction.followUp(replyOptions)
+                : await interaction.reply({ ...replyOptions, fetchReply: true });
+        return returnMessageID ? message.id : null;
+    },
+    interactionFollowUp: async (ctx, interaction, content, returnMessageID) => {
+        if (!interaction)
+            return ctx.customError("$interactionFollowUp requires an interaction.");
+        const container = (ctx.discordContainer ??= {});
+        container.followUp = true;
+        container.ephemeral = ctx.ephemeral;
+        container.content = content || ctx.content || undefined;
+        // @ts-expect-error injected by transpilation when container functions are enabled
+        const send = discord$sendMessage;
+        const message = await send(interaction, container.content);
+        if (message)
+            ctx.interactionResponseSent = true;
+        return returnMessageID ? message?.id ?? null : null;
+    },
+    interactionUpdate: async (ctx, interaction, content) => {
+        if (!interaction)
+            return ctx.customError("$interactionUpdate requires an interaction.");
+        if (!interaction.isMessageComponent()) {
+            return ctx.customError("$interactionUpdate can only be used with a message component.");
+        }
+        if (interaction.deferred || interaction.replied) {
+            await interaction.editReply(content);
+        }
+        else if ("update" in interaction) {
+            await interaction.update({ content });
+        }
+        else {
+            return ctx.customError("$interactionUpdate is unavailable for this component interaction.");
+        }
+    },
     findChannelByID: (client, idOrChannel) => {
         if (!idOrChannel)
             return null;

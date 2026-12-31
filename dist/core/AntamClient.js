@@ -8,6 +8,7 @@ const Transpiler_1 = require("./Transpiler");
 class AntamClient extends discord_js_1.Client {
     events = new managers_1.EventsManager(this);
     commands = new managers_1.NativeCommandManager(this);
+    applicationCommands = new managers_1.ApplicationCommandManager(this);
     functions = new managers_1.CustomFunctionManager(this);
     extensions = new managers_1.AntamExtensionManager();
     #initialization;
@@ -35,18 +36,18 @@ class AntamClient extends discord_js_1.Client {
         if (this.options.events?.length) {
             this.events.load(managers_1.NativeEventName, this.options.events);
         }
-        if (this.options.functions) {
-            await this.functions.load(this.options.functions);
-        }
-        if (this.options.commands) {
-            await this.commands.load(this.options.commands);
-        }
         for (const extension of raw.extensions ?? []) {
             await extension.load(this);
             if (this.extensions.has(extension.name)) {
                 console.warn(`"${extension.name}" is already loaded, overwriting.`);
             }
             this.extensions.set(extension.name, extension);
+        }
+        if (this.options.functions) {
+            await this.functions.load(this.options.functions);
+        }
+        if (this.options.commands) {
+            await this.commands.load(this.options.commands);
         }
         this.options.prefixes = [];
         for (const prefix of raw.prefixes ?? []) {
@@ -93,7 +94,12 @@ class AntamClient extends discord_js_1.Client {
         return null;
     }
     login(token) {
-        return this.#initialization.then(() => super.login(token ?? this.options.token));
+        return this.#initialization
+            .then(() => super.login(token ?? this.options.token))
+            .then(async (login) => {
+            await this.applicationCommands.registerGlobal();
+            return login;
+        });
     }
 }
 exports.AntamClient = AntamClient;

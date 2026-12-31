@@ -1,9 +1,15 @@
-import type { Channel, Guild, GuildMember, Message, User } from "discord.js";
+import { type Channel, type CommandInteraction, type Guild, type GuildMember, type Message, type MessageComponentInteraction, type User } from "discord.js";
 import type { AntamClient } from "../core";
 import type { Context } from "../structure";
 import type { Sendable } from "./typings";
 type ImportedFunction = (typeof ImportedDiscordFunctions)[keyof typeof ImportedDiscordFunctions];
+export type InteractionResponseContext = CommandInteraction | MessageComponentInteraction;
 export declare const ImportedDiscordFunctions: {
+    readonly deferInteraction: (ctx: Context, interaction: InteractionResponseContext | undefined) => Promise<undefined>;
+    readonly deferInteractionUpdate: (ctx: Context, interaction: InteractionResponseContext | undefined) => Promise<undefined>;
+    readonly interactionReply: (ctx: Context, interaction: InteractionResponseContext | undefined, content: string, returnMessageID: boolean) => Promise<string | null>;
+    readonly interactionFollowUp: (ctx: Context, interaction: InteractionResponseContext | undefined, content: string | undefined, returnMessageID: boolean) => Promise<string | null>;
+    readonly interactionUpdate: (ctx: Context, interaction: InteractionResponseContext | undefined, content: string) => Promise<undefined>;
     readonly findChannelByID: (client: AntamClient, idOrChannel: string | Channel) => Channel | null;
     readonly findUserByID: (client: AntamClient, idOrUser: string | User) => User | null;
     readonly findGuildByID: (client: AntamClient, idOrGuild: string | Guild) => Guild | null;

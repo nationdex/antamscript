@@ -39,7 +39,9 @@ export class CustomFunctionManager {
     const files = readdir(resolve(directory)).filter((f) => /\.(?:js|ts)$/.test(f));
 
     for (const file of files) {
-      const mod = await import(resolve(file));
+      const mod = require(resolve(file)) as {
+        default?: ICustomAntamFunction | ICustomAntamFunction[];
+      } & (ICustomAntamFunction | ICustomAntamFunction[]);
       const exported: ICustomAntamFunction | ICustomAntamFunction[] = mod?.default ?? mod;
 
       const defs = Array.isArray(exported) ? exported : [exported];

@@ -32,6 +32,27 @@ client.commands.add({
 await client.login(process.env.DISCORD_TOKEN);
 ```
 
+### Slash commands
+
+Register slash commands with `client.applicationCommands.add()`.
+
+```ts
+import { SlashCommandBuilder } from "discord.js";
+
+await client.applicationCommands.add({
+  data: new SlashCommandBuilder()
+    .setName("greet")
+    .setDescription("Greets a user")
+    .addUserOption((option) =>
+      option.setName("user").setDescription("User to greet").setRequired(true),
+    ),
+  code: "Hello, $option[user]!",
+});
+```
+
+Prefix commands use `$message[index]` for raw message arguments. Slash commands use
+`$option[name]` for named options.
+
 ## Contributing
 
 Development setup, scripts, and contribution guidelines are available in [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,11 +1,97 @@
-import type { Channel, Guild, GuildMember, Message, User } from "discord.js";
+import {
+  type Channel,
+  type CommandInteraction,
+  type Guild,
+  type GuildMember,
+  type Message,
+  type MessageComponentInteraction,
+  type User,
+} from "discord.js";
 import type { AntamClient } from "../core";
 import type { Context } from "../structure";
 import type { Sendable } from "./typings";
 
 type ImportedFunction = (typeof ImportedDiscordFunctions)[keyof typeof ImportedDiscordFunctions];
+export type InteractionResponseContext =
+  | CommandInteraction
+  | MessageComponentInteraction;
 
 export const ImportedDiscordFunctions = {
+  deferInteraction: async (
+    ctx: Context,
+    interaction: InteractionResponseContext | undefined,
+  ) => {
+    if (!interaction) return ctx.customError("$defer requires an interaction.");
+    if (interaction.deferred || interaction.replied) return;
+    await interaction.deferReply(
+      ctx.ephemeral ? { flags: "Ephemeral" } : undefined,
+    );
+  },
+  deferInteractionUpdate: async (
+    ctx: Context,
+    interaction: InteractionResponseContext | undefined,
+  ) => {
+    if (!interaction) return ctx.customError("$deferUpdate requires an interaction.");
+    if (!("deferUpdate" in interaction)) {
+      return ctx.customError("$deferUpdate can only be used with a message component.");
+    }
+    if (interaction.deferred || interaction.replied) return;
+    await interaction.deferUpdate();
+  },
+  interactionReply: async (
+    ctx: Context,
+    interaction: InteractionResponseContext | undefined,
+    content: string,
+    returnMessageID: boolean,
+  ) => {
+    if (!interaction) return ctx.customError("$interactionReply requires an interaction.");
+    const replyOptions = ctx.ephemeral
+      ? { content, flags: "Ephemeral" as const }
+      : { content };
+    const message = interaction.deferred
+      ? await interaction.editReply(content)
+      : interaction.replied
+        ? await interaction.followUp(replyOptions)
+        : await interaction.reply({ ...replyOptions, fetchReply: true });
+    return returnMessageID ? message.id : null;
+  },
+  interactionFollowUp: async (
+    ctx: Context,
+    interaction: InteractionResponseContext | undefined,
+    content: string | undefined,
+    returnMessageID: boolean,
+  ) => {
+    if (!interaction) return ctx.customError("$interactionFollowUp requires an interaction.");
+    const container = (ctx.discordContainer ??= {});
+    container.followUp = true;
+    container.ephemeral = ctx.ephemeral;
+    container.content = content || ctx.content || undefined;
+    // @ts-expect-error injected by transpilation when container functions are enabled
+    const send = discord$sendMessage as (
+      interaction: InteractionResponseContext,
+      content?: string,
+    ) => Promise<Message | null>;
+    const message = await send(interaction, container.content);
+    if (message) ctx.interactionResponseSent = true;
+    return returnMessageID ? message?.id ?? null : null;
+  },
+  interactionUpdate: async (
+    ctx: Context,
+    interaction: InteractionResponseContext | undefined,
+    content: string,
+  ) => {
+    if (!interaction) return ctx.customError("$interactionUpdate requires an interaction.");
+    if (!interaction.isMessageComponent()) {
+      return ctx.customError("$interactionUpdate can only be used with a message component.");
+    }
+    if (interaction.deferred || interaction.replied) {
+      await interaction.editReply(content);
+    } else if ("update" in interaction) {
+      await interaction.update({ content });
+    } else {
+      return ctx.customError("$interactionUpdate is unavailable for this component interaction.");
+    }
+  },
   findChannelByID: (client: AntamClient, idOrChannel: string | Channel) => {
     if (!idOrChannel) return null;
     return (

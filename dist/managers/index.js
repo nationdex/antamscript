@@ -15,6 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./BaseCommandManager"), exports);
+__exportStar(require("./ApplicationCommandManager"), exports);
 __exportStar(require("./AntamExtensionManager"), exports);
 __exportStar(require("./CustomFunctionManager"), exports);
 __exportStar(require("./EventsManager"), exports);

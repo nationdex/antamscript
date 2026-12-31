@@ -7,7 +7,11 @@ import {
   MessageReplyOptions,
   TextChannel,
 } from "discord.js";
-import type { ButtonStyle, MessageActionRowComponentBuilder } from "discord.js";
+import type {
+  AutocompleteInteraction,
+  ButtonStyle,
+  MessageActionRowComponentBuilder,
+} from "discord.js";
 
 import { Code } from "../structure";
 import { Sendable } from "./typings";
@@ -19,6 +23,9 @@ export type DiscordContainer = Partial<{
 
   deleteIn: number;
   edit: boolean;
+  update: boolean;
+  followUp: boolean;
+  ephemeral: boolean;
   forceNewActionRow: boolean;
 
   channel: Channel;
@@ -118,6 +125,9 @@ export const containerFunctions = {
 
     container.deleteIn = undefined;
     container.edit = undefined;
+    container.update = undefined;
+    container.followUp = undefined;
+    container.ephemeral = false;
     container.forceNewActionRow = false;
     container.channel = undefined;
     container.silent = false;
@@ -131,6 +141,9 @@ export const containerFunctions = {
 
     if (container.silent) {
       flags.push(djs.MessageFlags.SuppressNotifications);
+    }
+    if (container.ephemeral) {
+      flags.push(djs.MessageFlags.Ephemeral);
     }
 
     const resolvedContent = content ?? container.content;
@@ -199,9 +212,13 @@ export const containerFunctions = {
     if (!row || row.components.length >= 5 || container.forceNewActionRow) {
       if (container.components.length >= 5) {
         if (container.forceNewActionRow && row && row.components.length < 5) {
-          throw new Error("A Discord message cannot contain more than 5 action rows.");
+          throw new Error(
+            "A Discord message cannot contain more than 5 action rows.",
+          );
         }
-        throw new Error("A Discord message cannot contain more than 25 buttons.");
+        throw new Error(
+          "A Discord message cannot contain more than 25 buttons.",
+        );
       }
       row = new djs.ActionRowBuilder<ButtonBuilder>();
       container.components.push(row);
@@ -246,6 +263,20 @@ export const containerFunctions = {
       res = container.edit
         ? obj.edit(options as any)
         : (obj.channel as TextChannel).send(options);
+    } else if (obj instanceof djs.BaseInteraction) {
+      if (obj.isRepliable()) {
+        res = obj[
+          (container.followUp
+            ? "followUp"
+            : obj.deferred || obj.replied
+              ? "editReply"
+              : container.update
+                ? "update"
+                : "reply") as "reply"
+        ](options as any);
+      } else {
+        throw new TypeError("Interaction cannot be replied to.");
+      }
     } else if (obj instanceof djs.BaseChannel && obj.isTextBased()) {
       res = (obj as TextChannel).send(options);
     } else if (obj instanceof djs.User) {
@@ -261,7 +292,7 @@ export const containerFunctions = {
       res = Promise.resolve(null);
     }
 
-    const result = (await res.catch(() => {})) as T;
+    const result = (await res) as T;
 
     if (container.deleteIn && result instanceof djs.Message) {
       setTimeout(() => {

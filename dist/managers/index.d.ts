@@ -1,4 +1,5 @@
 export * from "./BaseCommandManager";
+export * from "./ApplicationCommandManager";
 export * from "./AntamExtensionManager";
 export * from "./CustomFunctionManager";
 export * from "./EventsManager";

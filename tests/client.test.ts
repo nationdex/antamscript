@@ -16,6 +16,163 @@ import {
 import { GlobalImportedFunctions } from "../src/functions/imported";
 
 describe("AntamClient", () => {
+  it("exposes application commands through the client", () => {
+    const client = new AntamClient({ intents: [], prefixes: [] });
+    assert.equal(client.applicationCommands.client, client);
+    assert.equal(client.applicationCommands.count, 0);
+    client.destroy();
+  });
+
+  it("executes slash commands and exposes slash options", async () => {
+    const client = new AntamClient({
+      events: ["interactionCreate"],
+      intents: ["Guilds"],
+    });
+    await client.applicationCommands.add({
+      data: {
+        name: "greet",
+        description: "Greets a user",
+        options: [
+          {
+            name: "user",
+            description: "User to greet",
+            type: 6,
+            required: true,
+          },
+        ],
+      },
+      code: "Hello, $option[user]!",
+    });
+
+    const listener = client.listeners("interactionCreate")[0] as (
+      interaction: DiscordJS.Interaction,
+    ) => Promise<void>;
+    let reply: unknown;
+    const user = { id: "123", toString: () => "<@123>" };
+    await listener({
+      isChatInputCommand: () => true,
+      isMessageComponent: () => false,
+      commandName: "greet",
+      user,
+      guild: null,
+      channel: null,
+      deferred: false,
+      replied: false,
+      options: {
+        get: (name: string) => name === "user"
+          ? { value: "123", user }
+          : null,
+      },
+      deferReply: async () => undefined,
+      reply: async (value: unknown) => {
+        reply = value;
+      },
+      editReply: async (value: unknown) => {
+        reply = value;
+      },
+    } as unknown as DiscordJS.Interaction);
+
+    assert.equal(client.applicationCommands.count, 1);
+    assert.equal(reply, "Hello, <@123>!");
+    client.destroy();
+  });
+
+  it("supports deferred ephemeral replies and interaction follow-ups", async () => {
+    const client = new AntamClient({
+      events: ["interactionCreate"],
+      intents: ["Guilds"],
+    });
+    client.applicationCommands.add({
+      data: { name: "work", description: "Runs work" },
+      code: "$ephemeral$defer$let[id;$interactionReply[Processing;true]]Initial reply message ID: $get[id]$interactionFollowUp",
+    });
+
+    const calls: [string, unknown?][] = [];
+    const interaction = {
+      isChatInputCommand: () => true,
+      isMessageComponent: () => false,
+      commandName: "work",
+      user: { bot: false },
+      guild: null,
+      channel: null,
+      deferred: false,
+      replied: false,
+      deferReply: async (options?: unknown) => {
+        calls.push(["deferReply", options]);
+        interaction.deferred = true;
+      },
+      editReply: async (content: unknown) => {
+        calls.push(["editReply", content]);
+        return { id: "reply-id" };
+      },
+      followUp: async (options: unknown) => {
+        calls.push(["followUp", options]);
+        return { id: "follow-up-id" };
+      },
+      isRepliable: () => true,
+    };
+    Object.setPrototypeOf(interaction, DiscordJS.BaseInteraction.prototype);
+    const listener = client.listeners("interactionCreate")[0] as (
+      interaction: DiscordJS.Interaction,
+    ) => Promise<void>;
+
+    await listener(interaction as unknown as DiscordJS.Interaction);
+
+    assert.deepEqual(calls, [
+      ["deferReply", { flags: DiscordJS.MessageFlags.Ephemeral }],
+      ["editReply", "Processing"],
+      [
+        "followUp",
+        {
+          content: "Initial reply message ID: reply-id",
+          flags: [DiscordJS.MessageFlags.Ephemeral],
+          embeds: [],
+          components: undefined,
+        },
+      ],
+    ]);
+    client.destroy();
+  });
+
+  it("defers component updates and edits the interaction message", async () => {
+    const client = new AntamClient({
+      events: ["interactionCreate"],
+      intents: ["Guilds"],
+    });
+    await client.commands.add({
+      type: "interactionCreate",
+      name: "update",
+      code: "$deferUpdate$interactionUpdate[Updated]",
+    });
+    const calls: string[] = [];
+    const interaction = {
+      isMessageComponent: () => true,
+      isAnySelectMenu: () => false,
+      customId: "update",
+      user: { bot: false },
+      message: {},
+      guild: null,
+      channel: null,
+      deferred: false,
+      replied: false,
+      deferUpdate: async () => {
+        calls.push("deferUpdate");
+        interaction.deferred = true;
+      },
+      editReply: async (content: string) => {
+        calls.push(`editReply:${content}`);
+      },
+    };
+    const listener = client.listeners("interactionCreate")[0] as (
+      interaction: DiscordJS.Interaction,
+    ) => Promise<void>;
+
+    await listener(interaction as unknown as DiscordJS.Interaction);
+
+    assert.deepEqual(calls, ["deferUpdate", "editReply:Updated"]);
+    client.destroy();
+  });
+
   it("registers and emits custom extension events", async () => {
     const client = new AntamClient({ intents: [], prefixes: [] });
     const received: string[] = [];

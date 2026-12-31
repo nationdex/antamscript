@@ -7,6 +7,8 @@ class Context {
     scope;
     #returned;
     content = "";
+    ephemeral = false;
+    interactionResponseSent = false;
     discordContainer;
     // public discordContainer = new Container(this);
     discordContainerFunctions = false;
@@ -36,7 +38,17 @@ class Context {
     clone() {
         return new Context({
             scope: this.scope.clone(),
-        });
+        })
+            .setEphemeral(this.ephemeral)
+            .setInteractionResponseSent(this.interactionResponseSent);
+    }
+    setEphemeral(ephemeral) {
+        this.ephemeral = ephemeral;
+        return this;
+    }
+    setInteractionResponseSent(sent) {
+        this.interactionResponseSent = sent;
+        return this;
     }
     toJSON() {
         return {

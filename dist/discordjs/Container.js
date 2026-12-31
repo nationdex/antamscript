@@ -28,6 +28,9 @@ exports.containerFunctions = {
         container.components = [];
         container.deleteIn = undefined;
         container.edit = undefined;
+        container.update = undefined;
+        container.followUp = undefined;
+        container.ephemeral = false;
         container.forceNewActionRow = false;
         container.channel = undefined;
         container.silent = false;
@@ -36,6 +39,9 @@ exports.containerFunctions = {
         const flags = new Array();
         if (container.silent) {
             flags.push(djs.MessageFlags.SuppressNotifications);
+        }
+        if (container.ephemeral) {
+            flags.push(djs.MessageFlags.Ephemeral);
         }
         const resolvedContent = content ?? container.content;
         return {
@@ -129,6 +135,20 @@ exports.containerFunctions = {
                 ? obj.edit(options)
                 : obj.channel.send(options);
         }
+        else if (obj instanceof djs.BaseInteraction) {
+            if (obj.isRepliable()) {
+                res = obj[(container.followUp
+                    ? "followUp"
+                    : obj.deferred || obj.replied
+                        ? "editReply"
+                        : container.update
+                            ? "update"
+                            : "reply")](options);
+            }
+            else {
+                throw new TypeError("Interaction cannot be replied to.");
+            }
+        }
         else if (obj instanceof djs.BaseChannel && obj.isTextBased()) {
             res = obj.send(options);
         }
@@ -144,7 +164,7 @@ exports.containerFunctions = {
         else {
             res = Promise.resolve(null);
         }
-        const result = (await res.catch(() => { }));
+        const result = (await res);
         if (container.deleteIn && result instanceof djs.Message) {
             setTimeout(() => {
                 result.delete().catch(() => { });

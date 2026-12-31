@@ -15,6 +15,7 @@ import {
   FunctionManager,
   NativeCommandManager,
   NativeEventName,
+  ApplicationCommandManager,
 } from "../managers";
 import { Context, Scope } from "../structure";
 import type { AntamExtension } from "../structure/antam/AntamExtension";
@@ -47,6 +48,7 @@ export class AntamClient extends Client<true> {
 
   public readonly events = new EventsManager(this);
   public readonly commands = new NativeCommandManager(this);
+  public readonly applicationCommands = new ApplicationCommandManager(this);
   public readonly functions = new CustomFunctionManager(this);
   public readonly extensions = new AntamExtensionManager();
   readonly #initialization: Promise<void>;
@@ -86,20 +88,20 @@ export class AntamClient extends Client<true> {
       this.events.load(NativeEventName, this.options.events);
     }
 
-    if (this.options.functions) {
-      await this.functions.load(this.options.functions);
-    }
-
-    if (this.options.commands) {
-      await this.commands.load(this.options.commands);
-    }
-
     for (const extension of raw.extensions ?? []) {
       await extension.load(this);
       if (this.extensions.has(extension.name)) {
         console.warn(`"${extension.name}" is already loaded, overwriting.`);
       }
       this.extensions.set(extension.name, extension);
+    }
+
+    if (this.options.functions) {
+      await this.functions.load(this.options.functions);
+    }
+
+    if (this.options.commands) {
+      await this.commands.load(this.options.commands);
     }
 
     this.options.prefixes = [];
@@ -154,8 +156,11 @@ export class AntamClient extends Client<true> {
   }
 
   override login(token?: string | undefined): Promise<string> {
-    return this.#initialization.then(() =>
-      super.login(token ?? this.options.token),
-    );
+    return this.#initialization
+      .then(() => super.login(token ?? this.options.token))
+      .then(async (login) => {
+        await this.applicationCommands.registerGlobal();
+        return login;
+      });
   }
 }

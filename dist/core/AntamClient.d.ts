@@ -1,6 +1,6 @@
 import { Client, ClientEvents, ClientOptions, IntentsBitField } from "discord.js";
 import type { Message } from "discord.js";
-import { CustomFunctionManager, AntamExtensionManager, EventsManager, NativeCommandManager } from "../managers";
+import { CustomFunctionManager, AntamExtensionManager, EventsManager, NativeCommandManager, ApplicationCommandManager } from "../managers";
 import type { AntamExtension } from "../structure/antam/AntamExtension";
 import { TranspiledResult } from "./Transpiler";
 export interface IRawAntamClientOptions extends ClientOptions {
@@ -24,6 +24,7 @@ export declare class AntamClient extends Client<true> {
     }) & IAntamClientOptions;
     readonly events: EventsManager;
     readonly commands: NativeCommandManager;
+    readonly applicationCommands: ApplicationCommandManager;
     readonly functions: CustomFunctionManager;
     readonly extensions: AntamExtensionManager;
     [x: PropertyKey]: unknown;

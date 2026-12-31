@@ -12,6 +12,8 @@ export class Context {
 
   #returned: unknown;
   public content: string = "";
+  public ephemeral = false;
+  public interactionResponseSent = false;
   public discordContainer?: DiscordContainer;
   // public discordContainer = new Container(this);
   public discordContainerFunctions: boolean = false;
@@ -48,7 +50,19 @@ export class Context {
   public clone() {
     return new Context({
       scope: this.scope.clone(),
-    });
+    })
+      .setEphemeral(this.ephemeral)
+      .setInteractionResponseSent(this.interactionResponseSent);
+  }
+
+  public setEphemeral(ephemeral: boolean) {
+    this.ephemeral = ephemeral;
+    return this;
+  }
+
+  public setInteractionResponseSent(sent: boolean) {
+    this.interactionResponseSent = sent;
+    return this;
   }
 
   public toJSON() {

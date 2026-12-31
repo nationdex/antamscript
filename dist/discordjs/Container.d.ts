@@ -7,6 +7,9 @@ export type DiscordContainer = Partial<{
     content: string;
     deleteIn: number;
     edit: boolean;
+    update: boolean;
+    followUp: boolean;
+    ephemeral: boolean;
     forceNewActionRow: boolean;
     channel: Channel;
     silent: boolean;
