@@ -195,7 +195,7 @@ class TranspiledFunction {
                 : `(() => {${code}; return;})()`;
         }
         else if (this.isCount() &&
-            this.countOperatorSplitter() &&
+            typeof this.countOperatorSplitter() === "string" &&
             (valueType == Arg_1.ArgType.String ||
                 valueType == Arg_1.ArgType.Json ||
                 valueType == Arg_1.ArgType.Unknown)) {

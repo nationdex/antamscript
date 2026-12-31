@@ -286,7 +286,7 @@ export class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
         : `(() => {${code}; return;})()`;
     } else if (
       this.isCount() &&
-      this.countOperatorSplitter() &&
+      typeof this.countOperatorSplitter() === "string" &&
       (valueType == ArgType.String ||
         valueType == ArgType.Json ||
         valueType == ArgType.Unknown)
