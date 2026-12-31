@@ -30,7 +30,11 @@ exports.default = new structure_1.AntamFunction({
         ],
     ],
     transpile(ctx, [code]) {
-        const call = this.code.fn(["f$jsEval", this.code.joinArguments(code.code), this.code.reserved("data")], (evaluate, source, data) => evaluate(source, data));
+        const call = this.code.fn([
+            "f$jsEval",
+            this.code.joinArguments(code.code),
+            this.code.reserved("data"),
+        ], (evaluate, source, data) => evaluate(source, data));
         return this.success(ctx, structure_1.ArgType.Unknown, call);
     },
 });

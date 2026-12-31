@@ -17,7 +17,9 @@ async function generateMetadata(functionsAbsolutePath, eventsAbsolutePath, metad
     // Paths file
     (0, fs_1.writeFileSync)((0, path_1.join)(metadataFolder, "paths.json"), JSON.stringify({
         function: toSrcPath(functionsAbsolutePath),
-        event: eventsAbsolutePath ? toSrcPath(eventsAbsolutePath) : undefined,
+        event: eventsAbsolutePath
+            ? toSrcPath(eventsAbsolutePath)
+            : undefined,
     }));
     // Functions metadata
     if (functionsAbsolutePath) {

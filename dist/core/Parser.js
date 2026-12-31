@@ -4,6 +4,8 @@ exports.Parser = exports.FunctionOperator = void 0;
 const AntamError_1 = require("../structure/antam/AntamError");
 var FunctionOperator;
 (function (FunctionOperator) {
+    /** Debugs the function: $?[...] */
+    FunctionOperator["Debug"] = "debug";
     /** Disables the output of the function */
     FunctionOperator["Negate"] = "negate";
     /** Disables errors for the function */
@@ -15,6 +17,7 @@ var FunctionOperator;
 })(FunctionOperator || (exports.FunctionOperator = FunctionOperator = {}));
 /** Operators that take args. All others take none. */
 const OPERATOR_ARGS = {
+    [FunctionOperator.Debug]: false,
     [FunctionOperator.Negate]: false,
     [FunctionOperator.Silent]: false,
     [FunctionOperator.Count]: true,
@@ -27,12 +30,14 @@ class Parser {
         escape: "\\",
         argSplitter: ";",
         operators: {
+            "?": FunctionOperator.Debug,
             "!": FunctionOperator.Negate,
             "#": FunctionOperator.Silent,
             "@": FunctionOperator.Count,
             "&": FunctionOperator.Cast,
         },
         operatorOrder: [
+            FunctionOperator.Debug,
             FunctionOperator.Negate,
             FunctionOperator.Silent,
             FunctionOperator.Count,
@@ -65,12 +70,12 @@ class Parser {
         }
         catch (error) {
             const position = error instanceof AntamError_1.AntamError
-                ? error.position ??
+                ? (error.position ??
                     (error.errorType === "UnknownFunctionAtPosition"
                         ? Number(error.rawArgs[0])
                         : error.errorType === "RequiresArgumentsAtPosition"
                             ? Number(error.rawArgs[1])
-                            : undefined)
+                            : undefined))
                 : undefined;
             throw AntamError_1.AntamError.withContext(error, {
                 phase: "parsing",
@@ -204,7 +209,9 @@ class Parser {
         const [open] = cfg.parentheses;
         let pos = i + cfg.functionHead.length;
         let lastIdx = -1;
-        const states = [{ pos, ops: [] }];
+        const states = [
+            { pos, ops: [] },
+        ];
         while (pos < input.length) {
             const ch = input[pos];
             const type = cfg.operators[ch];
@@ -224,7 +231,10 @@ class Parser {
                 args = parsed.args;
                 end = parsed.end;
             }
-            const ops = [...states[states.length - 1].ops, { raw: input.slice(pos, end), type, args }];
+            const ops = [
+                ...states[states.length - 1].ops,
+                { raw: input.slice(pos, end), type, args },
+            ];
             states.push({ pos: end, ops });
             lastIdx = idx;
             pos = end;

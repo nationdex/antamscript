@@ -30,7 +30,12 @@ exports.default = new structure_1.AntamFunction({
     ],
     importFunctions: ["eval"],
     transpile(ctx, [minify, code]) {
-        const result = this.code.fn(["f$eval", this.code.joinArguments(code.code), this.code.reserved("data"), minify.variable], async (evaluate, source, data, minify) => evaluate(source, data, minify, true));
+        const result = this.code.fn([
+            "f$eval",
+            this.code.joinArguments(code.code),
+            this.code.reserved("data"),
+            minify.variable,
+        ], async (evaluate, source, data, minify) => evaluate(source, data, minify, true));
         const codeResult = `(await ${result})[${minify.variable} ? "minifiedCode" : "code"]`;
         return this.success(ctx, structure_1.ArgType.Unknown, codeResult);
     },

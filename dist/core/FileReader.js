@@ -11,7 +11,9 @@ class FileReader {
             return this.parseAntamScript((0, node_fs_1.readFileSync)(resolvedPath, "utf8"));
         }
         const exported = require(resolvedPath);
-        const value = typeof exported === "object" && exported !== null && "default" in exported
+        const value = typeof exported === "object" &&
+            exported !== null &&
+            "default" in exported
             ? exported.default
             : exported;
         if (Array.isArray(value))

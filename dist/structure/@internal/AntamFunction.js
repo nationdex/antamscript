@@ -13,10 +13,8 @@ var FunctionType;
     FunctionType[FunctionType["Scope"] = 0] = "Scope";
     FunctionType[FunctionType["Getter"] = 1] = "Getter";
     FunctionType[FunctionType["Setter"] = 2] = "Setter";
-    FunctionType[FunctionType["Function"] = 3] = "Function";
-    FunctionType[FunctionType["FunctionGetter"] = 4] = "FunctionGetter";
-    FunctionType[FunctionType["ScopeGetter"] = 5] = "ScopeGetter";
-    FunctionType[FunctionType["Declaration"] = 6] = "Declaration";
+    FunctionType[FunctionType["FunctionCall"] = 3] = "FunctionCall";
+    FunctionType[FunctionType["Declaration"] = 4] = "Declaration";
 })(FunctionType || (exports.FunctionType = FunctionType = {}));
 class AntamFunction {
     data;
@@ -43,7 +41,12 @@ class AntamFunction {
     }
     get importFunctions() {
         return (this.data.importFunctions?.map((x) => Array.isArray(x)
-            ? [x[0], typeof x[1] === "string" ? x[1] : `(${x[1].toString()})`]
+            ? [
+                x[0],
+                typeof x[1] === "string"
+                    ? x[1]
+                    : `(${x[1].toString()})`,
+            ]
             : (() => {
                 const imported = (0, imported_1.getGlobalImportedFunctions)(x);
                 const found = imported[0];

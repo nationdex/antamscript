@@ -19,15 +19,17 @@ exports.default = new structure_1.AntamFunction({
             save: false,
         },
     ],
-    importFunctions: [...(0, imported_1.getDiscordImportedFunctions)("findGuild"), "predicateGuildByIDOrObj"],
+    importFunctions: [
+        ...(0, imported_1.getDiscordImportedFunctions)("findGuild"),
+        "predicateGuildByIDOrObj",
+    ],
     transpile(ctx, [guild]) {
         const code = this.code.fn([
             "f$findGuild",
             "f$predicateGuildByIDOrObj",
             this.code.reserved("client"),
             `${guild.code} || ${this.code.reserved("discord")}.guild`,
-        ], (findGuild, predicate, client, guild) => findGuild(client, (candidate) => predicate(candidate, guild))?.name ??
-            null);
+        ], (findGuild, predicate, client, guild) => findGuild(client, (candidate) => predicate(candidate, guild))?.name ?? null);
         return this.success(ctx, structure_1.ArgType.Snowflake, code);
     },
 });

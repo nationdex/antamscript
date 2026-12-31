@@ -1,1 +1,1 @@
-{"version":3,"file":"sendMessage.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/channel/sendMessage.ts"],"names":[],"mappings":"AAKA,OAAO,EAAwB,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;AAEnG,wBA+EG"}
+{"version":3,"file":"sendMessage.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/channel/sendMessage.ts"],"names":[],"mappings":"AAKA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;AAE/B,wBAyFG"}

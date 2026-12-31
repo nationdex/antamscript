@@ -19,7 +19,10 @@ exports.default = new structure_1.AntamFunction({
             save: false,
         },
     ],
-    importFunctions: [...(0, imported_1.getDiscordImportedFunctions)("findGuild"), "predicateGuildByNameOrObj"],
+    importFunctions: [
+        ...(0, imported_1.getDiscordImportedFunctions)("findGuild"),
+        "predicateGuildByNameOrObj",
+    ],
     transpile(ctx, [name]) {
         const code = this.code.fn([
             "f$findGuild",

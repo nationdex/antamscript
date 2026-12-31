@@ -3,6 +3,7 @@ import type { Message } from "discord.js";
 import { CustomFunctionManager, AntamExtensionManager, EventsManager, NativeCommandManager, ApplicationCommandManager } from "../managers";
 import type { AntamExtension } from "../structure/antam/AntamExtension";
 import { TranspiledResult } from "./Transpiler";
+import { DebugFunction } from "../structure/@internal/TranspiledFunction";
 export interface IRawAntamClientOptions extends ClientOptions {
     commands?: string;
     functions?: string;
@@ -13,6 +14,7 @@ export interface IRawAntamClientOptions extends ClientOptions {
     allowBots?: boolean;
     token?: string;
     extensions?: AntamExtension[];
+    customDebug?: DebugFunction;
 }
 export interface IAntamClientOptions extends Omit<IRawAntamClientOptions, "prefixes"> {
     prefixes: TranspiledResult[];

@@ -76,7 +76,9 @@ exports.ImportedDiscordFunctions = {
     },
     findMessageByID: (client, channel, idOrMessage) => {
         return channel && channel.isTextBased()
-            ? channel.messages.cache.get(typeof idOrMessage === "string" ? idOrMessage : idOrMessage.id) || null
+            ? channel.messages.cache.get(typeof idOrMessage === "string"
+                ? idOrMessage
+                : idOrMessage.id) || null
             : null;
     },
     fetchMessage: async (channel, idOrMessage) => {

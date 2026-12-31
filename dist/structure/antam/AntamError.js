@@ -40,7 +40,9 @@ class AntamError extends Error {
             return null;
         if (typeof fn === "string")
             return fn;
-        if ("display" in fn && typeof fn.display === "string" && fn.display.length > 0) {
+        if ("display" in fn &&
+            typeof fn.display === "string" &&
+            fn.display.length > 0) {
             return fn.display;
         }
         if ("name" in fn && typeof fn.name === "string") {
@@ -80,11 +82,14 @@ class AntamError extends Error {
         }
         const position = context.position ??
             (error instanceof AntamError ? error.position : undefined);
-        if (context.source !== undefined && position !== undefined && !metadata.location) {
+        if (context.source !== undefined &&
+            position !== undefined &&
+            !metadata.location) {
             const offset = Math.max(0, Math.min(position, context.source.length));
             const linesBefore = context.source.slice(0, offset).split("\n");
             const line = linesBefore.length;
-            const column = linesBefore[linesBefore.length - 1].replace(/\r$/, "").length + 1;
+            const column = linesBefore[linesBefore.length - 1].replace(/\r$/, "").length +
+                1;
             const sourceLine = (context.source.split("\n")[line - 1] ?? "").replace(/\r$/, "");
             const start = Math.max(0, column - 1 - 60);
             const end = Math.min(sourceLine.length, start + 120);

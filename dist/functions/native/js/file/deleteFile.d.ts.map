@@ -1,1 +1,1 @@
-{"version":3,"file":"deleteFile.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/file/deleteFile.ts"],"names":[],"mappings":"AAAA,OAAO,EAAwB,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;AAEnG,wBA0BG"}
+{"version":3,"file":"deleteFile.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/file/deleteFile.ts"],"names":[],"mappings":"AAAA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;AAE/B,wBA0BG"}

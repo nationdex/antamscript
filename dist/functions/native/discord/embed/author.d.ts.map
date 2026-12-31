@@ -1,1 +1,1 @@
-{"version":3,"file":"author.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/embed/author.ts"],"names":[],"mappings":"AACA,OAAO,EAAwB,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAEnG,wBAsEG"}
+{"version":3,"file":"author.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/embed/author.ts"],"names":[],"mappings":"AACA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAE/B,wBAwEG"}

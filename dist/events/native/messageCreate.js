@@ -23,7 +23,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
             const ignoreCase = cmd.data.nameCaseInsensitive !== false;
             const name = ignoreCase ? rawName?.toLowerCase() : rawName;
             const cmdName = ignoreCase ? cmd.name?.toLowerCase() : cmd.name;
-            const aliases = ignoreCase ? cmd.data.aliases?.map((x) => x.toLowerCase()) : cmd.data.aliases;
+            const aliases = ignoreCase
+                ? cmd.data.aliases?.map((x) => x.toLowerCase())
+                : cmd.data.aliases;
             // Allow always execute commands
             return (!cmd.name ||
                 // Check if it matches the command name or one of aliases
@@ -68,7 +70,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                         embeds: [
                             new discord_js_1.EmbedBuilder()
                                 .setColor(0xf4889a)
-                                .setDescription(error instanceof Error ? error.message : String(error))
+                                .setDescription(error instanceof Error
+                                ? error.message
+                                : String(error))
                                 .setTitle(`An error occurred while executing command "${command.name}"`),
                         ],
                     })

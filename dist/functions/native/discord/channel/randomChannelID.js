@@ -20,7 +20,9 @@ exports.default = new structure_1.AntamFunction({
     ],
     transpile(ctx, [guild]) {
         const code = this.code.fn([this.code.reserved("client"), `${guild.code}`], (client, target) => {
-            const resolved = typeof target === "string" ? client.guilds.cache.get(target) : target;
+            const resolved = typeof target === "string"
+                ? client.guilds.cache.get(target)
+                : target;
             const channel = resolved
                 ? resolved.channels.cache.random()
                 : client.channels.cache.random();

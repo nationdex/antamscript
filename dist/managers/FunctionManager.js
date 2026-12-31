@@ -20,7 +20,8 @@ class FunctionManager {
             return this.load("Unknown", provider);
         const overrideAttempts = new Array();
         const loader = new Array();
-        for (const file of (0, readdir_1.default)(path).filter((x) => x.endsWith(".js") || (x.endsWith(".ts") && !x.endsWith(".d.ts")))) {
+        for (const file of (0, readdir_1.default)(path).filter((x) => x.endsWith(".js") ||
+            (x.endsWith(".ts") && !x.endsWith(".d.ts")))) {
             const req = require(file).default;
             req.path = file;
             const category = (0, node_path_1.relative)(path, file).split("\\").slice(0, -1);

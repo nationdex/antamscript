@@ -19,7 +19,10 @@ exports.default = new structure_1.AntamFunction({
             save: false,
         },
     ],
-    importFunctions: [...(0, imported_1.getDiscordImportedFunctions)("findChannel"), "predicateChannelByNameOrObj"],
+    importFunctions: [
+        ...(0, imported_1.getDiscordImportedFunctions)("findChannel"),
+        "predicateChannelByNameOrObj",
+    ],
     transpile(ctx, [name]) {
         const code = this.code.fn([
             "f$findChannel",
@@ -27,7 +30,7 @@ exports.default = new structure_1.AntamFunction({
             this.code.reserved("client"),
             `${name.code} ?? ${this.code.reserved("discord")}.channel`,
         ], (f, predicate, client, chnl) => {
-            return f(client, (channel) => predicate(channel, chnl))?.id ?? null;
+            return (f(client, (channel) => predicate(channel, chnl))?.id ?? null);
         });
         return this.success(ctx, structure_1.ArgType.Snowflake, code);
     },

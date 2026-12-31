@@ -52,7 +52,10 @@ exports.default = new structure_1.AntamFunction({
         if (this.hasField(2)) {
             const elseBody = await this.transpileCodeArg(2, ctx, core_1.TextBehavior.Top);
             if (elseBody) {
-                const elseCode = [elseBody.declarations.join("\n"), elseBody.code]
+                const elseCode = [
+                    elseBody.declarations.join("\n"),
+                    elseBody.code,
+                ]
                     .filter(Boolean)
                     .join("\n");
                 if (elseCode.trim())

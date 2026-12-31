@@ -1,1 +1,1 @@
-{"version":3,"file":"argCount.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/string/argCount.ts"],"names":[],"mappings":"AAAA,OAAO,EAAwB,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;AAEnG,wBAoCG"}
+{"version":3,"file":"argCount.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/string/argCount.ts"],"names":[],"mappings":"AAAA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;AAE/B,wBA6CG"}

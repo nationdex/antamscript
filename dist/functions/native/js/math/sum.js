@@ -21,7 +21,9 @@ exports.default = new structure_1.AntamFunction({
     ],
     transpile(ctx) {
         const args = this.resolveArgsFrom(0);
-        const code = args.length ? args.map((arg) => arg.code).join(" + ") : "0";
+        const code = args.length
+            ? args.map((arg) => arg.code).join(" + ")
+            : "0";
         return this.success(ctx, structure_1.ArgType.Number, `(${code})`);
     },
 });

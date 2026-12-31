@@ -75,6 +75,7 @@
     "@types/node": "^26.6.12",
     "@types/uglify-js": "^3.17.5",
     "dotenv": "^18.0.10",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

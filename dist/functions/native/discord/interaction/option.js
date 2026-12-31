@@ -27,7 +27,9 @@ exports.default = new structure_1.AntamFunction({
                 !interaction.isChatInputCommand()) {
                 return null;
             }
-            const data = "options" in interaction ? interaction.options.get(optionName) : null;
+            const data = "options" in interaction
+                ? interaction.options.get(optionName)
+                : null;
             return (data?.user ??
                 data?.member ??
                 data?.channel ??

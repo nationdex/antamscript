@@ -30,7 +30,11 @@ exports.default = new structure_1.AntamFunction({
         ],
     ],
     transpile(ctx, [args]) {
-        const code = this.code.fn(["f$jsonSet", `${this.code.reserved("context")}.scope`, args.variable], (setJSON, scope, values) => setJSON(scope, values));
+        const code = this.code.fn([
+            "f$jsonSet",
+            `${this.code.reserved("context")}.scope`,
+            args.variable,
+        ], (setJSON, scope, values) => setJSON(scope, values));
         return this.success(ctx, "void", code);
     },
 });

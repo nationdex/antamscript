@@ -8,7 +8,9 @@ const structure_1 = require("../structure");
 function getDiscordContainerMessageOptions(container, content) {
     const resolvedContent = content ?? container?.content;
     return {
-        flags: container?.silent ? discord_js_1.MessageFlags.SuppressNotifications : undefined,
+        flags: container?.silent
+            ? discord_js_1.MessageFlags.SuppressNotifications
+            : undefined,
         content: resolvedContent?.trim() ? resolvedContent : undefined,
         embeds: container?.embeds ?? [],
         components: container?.components?.length
@@ -98,7 +100,9 @@ exports.containerFunctions = {
         let row = container.components.at(-1);
         if (!row || row.components.length >= 5 || container.forceNewActionRow) {
             if (container.components.length >= 5) {
-                if (container.forceNewActionRow && row && row.components.length < 5) {
+                if (container.forceNewActionRow &&
+                    row &&
+                    row.components.length < 5) {
                     throw new Error("A Discord message cannot contain more than 5 action rows.");
                 }
                 throw new Error("A Discord message cannot contain more than 25 buttons.");
@@ -157,7 +161,8 @@ exports.containerFunctions = {
         }
         else if (obj &&
             typeof obj.send === "function" &&
-            (typeof obj.isTextBased !== "function" ||
+            (typeof obj.isTextBased !==
+                "function" ||
                 obj.isTextBased())) {
             res = obj.send(options);
         }

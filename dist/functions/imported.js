@@ -62,15 +62,19 @@ exports.GlobalImportedFunctions = {
             : (typeof chnl == "string"
                 ? chnl
                 : ("name" in chnl ? chnl.name : chnl.id) || chnl.id).toLowerCase() ==
-                (("name" in channel ? channel.name : channel.id) || channel.id).toLowerCase();
+                (("name" in channel ? channel.name : channel.id) ||
+                    channel.id).toLowerCase();
     },
     predicateChannelByIDOrObj: (channel, chnl) => {
-        return !chnl ? false : (typeof chnl == "string" ? chnl : chnl.id) == channel.id;
+        return !chnl
+            ? false
+            : (typeof chnl == "string" ? chnl : chnl.id) == channel.id;
     },
     predicateGuildByNameOrObj: (guild, g) => {
         return !g
             ? false
-            : (typeof g == "string" ? g : g.name).toLowerCase() == guild.name.toLowerCase();
+            : (typeof g == "string" ? g : g.name).toLowerCase() ==
+                guild.name.toLowerCase();
     },
     predicateGuildByIDOrObj: (guild, g) => {
         return !g ? false : (typeof g == "string" ? g : g.id) == guild.id;

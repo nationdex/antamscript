@@ -1,1 +1,1 @@
-{"version":3,"file":"api.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/api/api.ts"],"names":[],"mappings":"AACA,OAAO,EAAwB,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;AAKnG,wBAuGG"}
+{"version":3,"file":"api.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/api/api.ts"],"names":[],"mappings":"AACA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;;;;;;;AAK/B,wBAuIG"}

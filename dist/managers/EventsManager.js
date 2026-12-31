@@ -37,7 +37,8 @@ class EventsManager {
     }
     static load(name, path) {
         this.Loaded[name] = {};
-        for (const file of (0, readdir_1.default)(path).filter((x) => x.endsWith(".js") || (x.endsWith(".ts") && !x.endsWith(".d.ts")))) {
+        for (const file of (0, readdir_1.default)(path).filter((x) => x.endsWith(".js") ||
+            (x.endsWith(".ts") && !x.endsWith(".d.ts")))) {
             const req = require(file).default;
             this.Loaded[name][req.name] = req;
         }

@@ -28,7 +28,11 @@ exports.default = new structure_1.AntamFunction({
         },
     ],
     transpile(ctx, [index, endIndex]) {
-        const code = this.code.fn([index.variable, endIndex.variable, `${this.code.reserved("discord")}.args`], (start, end, args) => typeof start === "number"
+        const code = this.code.fn([
+            index.variable,
+            endIndex.variable,
+            `${this.code.reserved("discord")}.args`,
+        ], (start, end, args) => typeof start === "number"
             ? typeof end === "number"
                 ? args.slice(start, end).join(" ")
                 : args[start]

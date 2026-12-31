@@ -46,13 +46,28 @@ exports.default = new structure_1.AntamFunction({
     ],
     importFunctions: [],
     async transpile(ctx, [method, url, body, variable]) {
-        const code = this.code.fn([this.code.reserved("context"), method.code, url.code, body.code, variable.code], async (context, method, url, body, variable) => {
+        const code = this.code.fn([
+            this.code.reserved("context"),
+            method.code,
+            url.code,
+            body.code,
+            variable.code,
+        ], async (context, method, url, body, variable) => {
             const requestUrl = url;
-            if (requestUrl.protocol !== "http:" && requestUrl.protocol !== "https:") {
+            if (requestUrl.protocol !== "http:" &&
+                requestUrl.protocol !== "https:") {
                 throw new TypeError("HTTP requests only support http and https URLs.");
             }
             const verb = method.toUpperCase();
-            if (!["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"].includes(verb)) {
+            if (![
+                "DELETE",
+                "GET",
+                "HEAD",
+                "OPTIONS",
+                "PATCH",
+                "POST",
+                "PUT",
+            ].includes(verb)) {
                 throw new TypeError(`Unsupported HTTP method "${method}".`);
             }
             const requestBody = body === undefined || body === ""

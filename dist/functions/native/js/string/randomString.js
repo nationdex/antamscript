@@ -39,7 +39,8 @@ exports.default = new structure_1.AntamFunction({
         ],
     ],
     transpile(ctx, [length, characters]) {
-        const code = this.code.fn(["f$randomString", characters.code, length.code], (randomString, chars, length) => randomString(String(chars ?? "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), length));
+        const code = this.code.fn(["f$randomString", characters.code, length.code], (randomString, chars, length) => randomString(String(chars ??
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), length));
         return this.success(ctx, structure_1.ArgType.String, code);
     },
 });

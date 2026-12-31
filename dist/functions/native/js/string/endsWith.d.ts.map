@@ -1,1 +1,1 @@
-{"version":3,"file":"endsWith.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/string/endsWith.ts"],"names":[],"mappings":"AAAA,OAAO,EAEL,aAAa,EACb,OAAO,EAER,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;AAE/B,wBAiCG"}
+{"version":3,"file":"endsWith.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/js/string/endsWith.ts"],"names":[],"mappings":"AAAA,OAAO,EAEH,aAAa,EACb,OAAO,EAEV,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;AAE/B,wBAiCG"}

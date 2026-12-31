@@ -23,8 +23,12 @@ exports.default = new structure_1.AntamFunction({
             this.code.reserved("client"),
             `${guild.code} || ${this.code.reserved("discord")}.guild`,
         ], (client, target) => {
-            const resolved = typeof target === "string" ? client.guilds.cache.get(target) : target;
-            return resolved ? Array.from(resolved.channels.cache.keys()) : [];
+            const resolved = typeof target === "string"
+                ? client.guilds.cache.get(target)
+                : target;
+            return resolved
+                ? Array.from(resolved.channels.cache.keys())
+                : [];
         });
         return this.successJSON(ctx, { json: code }, structure_1.ArgType.Json);
     },

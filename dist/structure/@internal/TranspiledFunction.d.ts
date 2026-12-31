@@ -39,7 +39,10 @@ export interface ITranspiledFunctionConditionField {
 }
 export interface IExtendedTranspiledFunction extends ITranspiledFunction {
 }
+export type DebugFunction = (fn: string, ctx: Context, output: unknown) => void;
 export declare class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
+    static customDebug: DebugFunction;
+    static setCustomDebug(fn: DebugFunction): void;
     readonly data: IExtendedTranspiledFunction;
     readonly fn: AntamFunction<T>;
     /** `let x = ...;` statements for args with `save: true`. Emit before the function's code. */
@@ -93,6 +96,7 @@ export declare class TranspiledFunction<T extends [...IArg[]] = IArg[]> {
     success(ctx: Context, valueType: FunctionOutputType, code?: ReturnValue<ReturnType.Success>): Return<ReturnType.Success, import("../../utils/typings").Arrayable<ArgType | "void" | import("../../utils/typings").EnumLike<any>>>;
     unsafeSuccess(ctx: Context, valueType: FunctionOutputType, value?: ReturnValue<ReturnType.Success>): Return<ReturnType.Success, import("../../utils/typings").Arrayable<ArgType | "void" | import("../../utils/typings").EnumLike<any>>>;
     return(ctx: Context, valueType: FunctionOutputType, value: ReturnValue<ReturnType.Return>): Return<ReturnType.Return, import("../../utils/typings").Arrayable<ArgType | "void" | import("../../utils/typings").EnumLike<any>>>;
+    isDebug(): boolean;
     isNegated(): boolean;
     isSilent(): boolean;
     isCount(): boolean;

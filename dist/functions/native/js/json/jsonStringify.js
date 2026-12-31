@@ -29,7 +29,9 @@ exports.default = new structure_1.AntamFunction({
     ],
     transpile(ctx, [variable, spaces]) {
         return this.successJSON(ctx, {
-            space: spaces.code == "undefined" ? undefined : spaces.code,
+            space: spaces.code == "undefined"
+                ? undefined
+                : spaces.code,
             json: this.code.getEnvironment(variable.code),
             stringify: true,
         }, structure_1.ArgType.Json);

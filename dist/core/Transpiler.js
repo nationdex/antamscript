@@ -104,7 +104,9 @@ class Transpiler {
                 res.requestDiscordContainer
                     ? `const container = ${structure_1.Code.reserved("context")}.discordContainer ?? {}; ${structure_1.Code.reserved("context")}.discordContainer = container;`
                     : "const container = {};",
-                res.requestDiscordContainer ? Container_1.discordContainerFunctionsCode : "",
+                res.requestDiscordContainer
+                    ? Container_1.discordContainerFunctionsCode
+                    : "",
                 ctx.scope.scopeFunctions(),
                 res.code,
                 `${structure_1.Code.reservedNames.context}.content = ${structure_1.Code.reservedNames.context}.content.trim();`,
@@ -122,12 +124,15 @@ class Transpiler {
                 minifiedTranspiledCode = (0, minifyCode_1.minifyCode)(`const run = ${transpiledCode};`, 2, false);
                 const minifiedFunction = minifiedTranspiledCode.match(/^(\/\*.*\*\/\n)(?:const|let|var) run=(.+);$/);
                 minifiedTranspiledCode = minifiedFunction
-                    ? `${minifiedFunction[1] ?? ""}${minifiedFunction[2] ?? ""}` || null
+                    ? `${minifiedFunction[1] ?? ""}${minifiedFunction[2] ?? ""}` ||
+                        null
                     : null;
             }
             catch (minifyErr) {
                 console.warn("Minification failed, falling back to original code");
-                console.warn(minifyErr instanceof Error ? minifyErr.message : String(minifyErr));
+                console.warn(minifyErr instanceof Error
+                    ? minifyErr.message
+                    : String(minifyErr));
                 minifiedTranspiledCode = null; // Fall back to original
             }
         }
@@ -137,7 +142,10 @@ class Transpiler {
         const execute = eval(`const f = ${funcstr}; f`);
         const run = async (data) => {
             try {
-                const res = (await execute({ ...data, transpiler: Transpiler }));
+                const res = (await execute({
+                    ...data,
+                    transpiler: Transpiler,
+                }));
                 if (res instanceof structure_1.Context) {
                     const returned = res.returned();
                     if (returned !== undefined && returned !== null) {
@@ -193,7 +201,9 @@ class Transpiler {
                 if (out != null && out !== "") {
                     const isVoid = fn.fn.data.output === "void";
                     if (isVoid) {
-                        const statement = out.trimEnd().endsWith(";") ? out : `${out};`;
+                        const statement = out.trimEnd().endsWith(";")
+                            ? out
+                            : `${out};`;
                         statements.push(statement);
                     }
                     else {
@@ -218,7 +228,12 @@ class Transpiler {
                 }
             }
         }
-        return { code: body.join("\n"), ctx, fromData, requestDiscordContainer };
+        return {
+            code: body.join("\n"),
+            ctx,
+            fromData,
+            requestDiscordContainer,
+        };
     }
     /** Compiles one argument (a list of text/function nodes) into a JS expression. */
     static async transpileNodes(nodes, ctx, pre) {
@@ -295,7 +310,8 @@ class Transpiler {
                 actualComment,
             output: parts.length === 1 ? outputs[0] : structure_1.ArgType.String,
             literal,
-            numericString: parts.length > 1 && numericParts.every((isNumeric) => isNumeric),
+            numericString: parts.length > 1 &&
+                numericParts.every((isNumeric) => isNumeric),
         };
     }
     static async transpileFunction(node, ctx, pre) {
@@ -402,7 +418,8 @@ class Transpiler {
                 types.add(structure_1.ArgType.Enum);
                 for (const [key, enumValue] of Object.entries(value)) {
                     if (!/^\d+$/.test(key) &&
-                        (typeof enumValue === "string" || typeof enumValue === "number")) {
+                        (typeof enumValue === "string" ||
+                            typeof enumValue === "number")) {
                         enumValues.add(enumValue);
                         enumValues.add(key.toLowerCase());
                     }
@@ -434,7 +451,8 @@ class Transpiler {
                     value.trim() !== "" &&
                     Number.isFinite(Number(value)))
                     return true;
-                if (type === structure_1.ArgType.Boolean && (value === "true" || value === "false"))
+                if (type === structure_1.ArgType.Boolean &&
+                    (value === "true" || value === "false"))
                     return true;
                 if (type === structure_1.ArgType.Snowflake && /^\d{17,20}$/.test(value))
                     return true;
@@ -501,13 +519,16 @@ class Transpiler {
                     [...output.types].some((type) => [...allowed.types].some((allowedType) => allowedType === type ||
                         (allowedType === structure_1.ArgType.Date &&
                             [structure_1.ArgType.String, structure_1.ArgType.Number].includes(type)) ||
-                        (allowedType === structure_1.ArgType.URL && type === structure_1.ArgType.String) ||
+                        (allowedType === structure_1.ArgType.URL &&
+                            type === structure_1.ArgType.String) ||
                         (allowedType === structure_1.ArgType.Color &&
                             [structure_1.ArgType.String, structure_1.ArgType.Number].includes(type)) ||
                         (allowedType === structure_1.ArgType.Time &&
                             [structure_1.ArgType.String, structure_1.ArgType.Number].includes(type)))) ||
-                    (output.types.has(structure_1.ArgType.Enum) && allowed.types.has(structure_1.ArgType.Enum)) ||
-                    (compiled.numericString === true && allowed.types.has(structure_1.ArgType.Number));
+                    (output.types.has(structure_1.ArgType.Enum) &&
+                        allowed.types.has(structure_1.ArgType.Enum)) ||
+                    (compiled.numericString === true &&
+                        allowed.types.has(structure_1.ArgType.Number));
         }
         if (!valid) {
             const expected = [...allowed.types].map((type) => structure_1.ArgType[type]);
@@ -551,7 +572,11 @@ class Transpiler {
                     functions: [
                         [
                             "bool",
-                            (v) => v == "true" ? true : v == "false" ? false : Boolean(v),
+                            (v) => v == "true"
+                                ? true
+                                : v == "false"
+                                    ? false
+                                    : Boolean(v),
                         ],
                     ],
                 };
@@ -560,7 +585,10 @@ class Transpiler {
                 result = {
                     code: `f$json(${code})`,
                     functions: [
-                        ["json", (v) => (typeof v === "string" ? JSON.parse(v) : v)],
+                        [
+                            "json",
+                            (v) => typeof v === "string" ? JSON.parse(v) : v,
+                        ],
                     ],
                 };
                 break;
@@ -570,7 +598,9 @@ class Transpiler {
                     functions: [
                         [
                             "url",
-                            (value) => value == null || value === "" ? value : new URL(value),
+                            (value) => value == null || value === ""
+                                ? value
+                                : new URL(value),
                         ],
                     ],
                 };
@@ -583,7 +613,9 @@ class Transpiler {
                             "date",
                             (value) => value == null || value === ""
                                 ? value
-                                : new Date(value instanceof Date ? value.getTime() : value),
+                                : new Date(value instanceof Date
+                                    ? value.getTime()
+                                    : value),
                         ],
                     ],
                 };
@@ -703,7 +735,8 @@ class Transpiler {
                                 let milliseconds = 0;
                                 for (const match of value.matchAll(/(\d+(?:\.\d+)?)\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w)/gi)) {
                                     milliseconds +=
-                                        Number(match[1]) * units[match[2].toLowerCase()];
+                                        Number(match[1]) *
+                                            units[match[2].toLowerCase()];
                                 }
                                 return milliseconds;
                             },
@@ -752,7 +785,9 @@ class Transpiler {
                                 const member = members.find(([name]) => name === v.toLowerCase());
                                 if (member)
                                     return member[1];
-                                return allowed.some((i) => String(i) === v) ? Number(v) : v;
+                                return allowed.some((i) => String(i) === v)
+                                    ? Number(v)
+                                    : v;
                             },
                         ],
                     ],

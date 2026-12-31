@@ -89,7 +89,9 @@ class Code {
         return `while(${condition}) { ${body} }`;
     }
     static unwrapString(value) {
-        return Code.isStringWrapped(value) ? JSON.parse(value) : value;
+        return Code.isStringWrapped(value)
+            ? JSON.parse(value)
+            : value;
     }
     static isStringWrapped(value) {
         if (!/^"(?:\\.|[^"\\])*"$/.test(value))

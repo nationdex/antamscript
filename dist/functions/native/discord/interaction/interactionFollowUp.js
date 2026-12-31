@@ -5,7 +5,7 @@ const imported_1 = require("../../../../discordjs/imported");
 exports.default = new structure_1.AntamFunction({
     name: "interactionFollowUp",
     description: "Sends a follow-up message to an interaction",
-    type: structure_1.FunctionType.FunctionGetter,
+    type: structure_1.FunctionType.FunctionCall,
     output: [structure_1.ArgType.Snowflake, "void"],
     brackets: false,
     args: [

@@ -1,1 +1,1 @@
-{"version":3,"file":"deleteMessages.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/message/deleteMessages.ts"],"names":[],"mappings":"AAKA,OAAO,EAAE,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;AAE7E,wBA4EG"}
+{"version":3,"file":"deleteMessages.d.ts","sourceRoot":"","sources":["../../../../../src/functions/native/discord/message/deleteMessages.ts"],"names":[],"mappings":"AAKA,OAAO,EAAE,aAAa,EAAE,OAAO,EAAgB,MAAM,uBAAuB,CAAC;;;;;;;;;;;;;;;;;;AAE7E,wBA+EG"}

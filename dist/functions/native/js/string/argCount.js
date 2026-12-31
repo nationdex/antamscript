@@ -32,7 +32,11 @@ exports.default = new structure_1.AntamFunction({
         ],
     ],
     transpile(ctx, [text]) {
-        const code = this.code.fn(["f$argCount", text.variable, `${this.code.reserved("discord")}.args`], (count, text, args) => count(text ?? args));
+        const code = this.code.fn([
+            "f$argCount",
+            text.variable,
+            `${this.code.reserved("discord")}.args`,
+        ], (count, text, args) => count(text ?? args));
         return this.success(ctx, structure_1.ArgType.Number, code);
     },
 });

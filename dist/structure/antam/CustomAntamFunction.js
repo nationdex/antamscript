@@ -16,7 +16,7 @@ class CustomAntamFunction {
         return new AntamFunction_1.AntamFunction({
             name: this.data.name,
             description: "Custom function",
-            type: AntamFunction_1.FunctionType.FunctionGetter,
+            type: AntamFunction_1.FunctionType.FunctionCall,
             output: Arg_1.ArgType.Unknown,
             args: this.data.args?.length
                 ? this.data.args.map((x, i) => ({
@@ -25,11 +25,17 @@ class CustomAntamFunction {
                     condition: typeof x === "string" ? false : !!x.condition,
                     type: typeof x === "string"
                         ? Arg_1.ArgType.String
-                        : ((typeof x.type === "number" && x.type in Arg_1.ArgType
+                        : ((typeof x.type === "number" &&
+                            x.type in Arg_1.ArgType
                             ? x.type
-                            : Arg_1.ArgType[x.type]) ?? Arg_1.ArgType.String),
-                    required: typeof x === "string" ? true : (x.required ?? true),
-                    raw: typeof x === "string" ? false : (x.raw ?? false),
+                            : Arg_1.ArgType[x.type]) ??
+                            Arg_1.ArgType.String),
+                    required: typeof x === "string"
+                        ? true
+                        : (x.required ?? true),
+                    raw: typeof x === "string"
+                        ? false
+                        : (x.raw ?? false),
                     allow: typeof x === "string"
                         ? Arg_1.AllowedArgTypePreset.Any
                         : (x.allow ?? Arg_1.AllowedArgTypePreset.Any),
@@ -37,7 +43,8 @@ class CustomAntamFunction {
                     description: `${i} arg`,
                 }))
                 : undefined,
-            brackets: this.data.brackets ?? (this.data.args?.length ? true : undefined),
+            brackets: this.data.brackets ??
+                (this.data.args?.length ? true : undefined),
             flags: AntamFunction_1.FunctionFlags.CustomFunction,
             importFunctions: [
                 [
@@ -54,7 +61,9 @@ class CustomAntamFunction {
                             transpiler: data.transpiler,
                         });
                         const returned = clonedCtx.returned();
-                        return returned !== undefined ? returned : clonedCtx.content;
+                        return returned !== undefined
+                            ? returned
+                            : clonedCtx.content;
                     },
                 ],
             ],

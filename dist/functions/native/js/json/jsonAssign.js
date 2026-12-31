@@ -36,9 +36,18 @@ exports.default = new structure_1.AntamFunction({
             save: false,
         },
     ],
-    importFunctions: [["jsonAssign", (json, objs) => Object.assign(json, ...objs)]],
+    importFunctions: [
+        [
+            "jsonAssign",
+            (json, objs) => Object.assign(json, ...objs),
+        ],
+    ],
     transpile(ctx, [variable, other, objects]) {
-        const assigned = this.code.fn(["f$jsonAssign", `${this.code.getEnvironment(variable.code)} || {}`, objects.code], (assign, json, values) => assign(json, values));
+        const assigned = this.code.fn([
+            "f$jsonAssign",
+            `${this.code.getEnvironment(variable.code)} || {}`,
+            objects.code,
+        ], (assign, json, values) => assign(json, values));
         const code = this.code.setEnvironment(other.code, assigned);
         return this.success(ctx, "void", code);
     },

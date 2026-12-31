@@ -14,10 +14,8 @@ export declare enum FunctionType {
     Scope = 0,
     Getter = 1,
     Setter = 2,
-    Function = 3,
-    FunctionGetter = 4,
-    ScopeGetter = 5,
-    Declaration = 6
+    FunctionCall = 3,
+    Declaration = 4
 }
 export type AntamFunctionTranspiler<T extends [...IArg[]]> = (this: TranspiledFunction<T>, ctx: Context, args: UnwrapArgs<T>) => Promise<Return> | Return;
 export interface IAntamFunction<T extends [...IArg[]]> {

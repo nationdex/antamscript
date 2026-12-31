@@ -19,7 +19,10 @@ exports.default = new structure_1.AntamFunction({
             save: false,
         },
     ],
-    importFunctions: [...(0, imported_1.getDiscordImportedFunctions)("findChannel"), "predicateChannelByIDOrObj"],
+    importFunctions: [
+        ...(0, imported_1.getDiscordImportedFunctions)("findChannel"),
+        "predicateChannelByIDOrObj",
+    ],
     transpile(ctx, [chnl]) {
         const code = this.code.fn([
             "f$findChannel",

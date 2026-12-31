@@ -5,7 +5,7 @@ const imported_1 = require("../../../../discordjs/imported");
 exports.default = new structure_1.AntamFunction({
     name: "interactionReply",
     description: "Replies to an interaction",
-    type: structure_1.FunctionType.FunctionGetter,
+    type: structure_1.FunctionType.FunctionCall,
     output: structure_1.ArgType.Unknown,
     brackets: true,
     args: [

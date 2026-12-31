@@ -76,7 +76,8 @@ exports.default = new structure_1.AntamFunction({
                 throw new TypeError(`Discord API route "${routeName}" received an undefined route parameter.`);
             }
             const routePath = Reflect.apply(routeBuilder, routes, routeParams.map((param) => String(param)));
-            if (typeof routePath !== "string" || !routePath.startsWith("/")) {
+            if (typeof routePath !== "string" ||
+                !routePath.startsWith("/")) {
                 throw new TypeError(`Discord API route "${routeName}" produced an invalid path.`);
             }
             const verb = method.toLowerCase();

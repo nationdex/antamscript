@@ -4,9 +4,9 @@ import { NativeEventName } from "./EventsManager";
 import type { CommandType } from "../structure/base/BaseCommand";
 
 export class NativeCommandManager extends BaseCommandManager<CommandType> {
-  public readonly handlerName = NativeEventName;
+    public readonly handlerName = NativeEventName;
 
-  public constructor(client: AntamClient) {
-    super(client);
-  }
+    public constructor(client: AntamClient) {
+        super(client);
+    }
 }

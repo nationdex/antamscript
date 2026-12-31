@@ -5,6 +5,7 @@ const discord_js_1 = require("discord.js");
 const managers_1 = require("../managers");
 const structure_1 = require("../structure");
 const Transpiler_1 = require("./Transpiler");
+const TranspiledFunction_1 = require("../structure/@internal/TranspiledFunction");
 class AntamClient extends discord_js_1.Client {
     events = new managers_1.EventsManager(this);
     commands = new managers_1.NativeCommandManager(this);
@@ -30,6 +31,9 @@ class AntamClient extends discord_js_1.Client {
     async #init(raw) {
         if (this.options.mobile) {
             Reflect.set(discord_js_1.DefaultWebSocketManagerOptions.identifyProperties, "browser", "Discord iOS");
+        }
+        if (this.options.customDebug) {
+            TranspiledFunction_1.TranspiledFunction.setCustomDebug(this.options.customDebug);
         }
         managers_1.FunctionManager.loadNative();
         managers_1.EventsManager.loadNative();
@@ -76,7 +80,9 @@ class AntamClient extends discord_js_1.Client {
                     message,
                     user: message.author,
                     guild: message.guild,
-                    channel: message.channel.isDMBased() ? null : message.channel,
+                    channel: message.channel.isDMBased()
+                        ? null
+                        : message.channel,
                 },
             });
             if (resolved === null || resolved === undefined)

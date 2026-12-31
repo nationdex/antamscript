@@ -48,7 +48,9 @@ exports.default = new structure_1.AntamFunction({
             content.code,
             returnMessageID.code,
         ], (context, sendMessage, findChannelByID, client, channel, messageContent, shouldReturnMessageID) => {
-            const resolvedChannel = typeof channel === "string" ? findChannelByID(client, channel) : (channel ?? null);
+            const resolvedChannel = typeof channel === "string"
+                ? findChannelByID(client, channel)
+                : (channel ?? null);
             return sendMessage(context, resolvedChannel, messageContent, shouldReturnMessageID);
         });
         const code = `await ${call}`;

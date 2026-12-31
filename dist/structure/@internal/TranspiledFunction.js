@@ -34,8 +34,8 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TranspiledFunction = exports.Conditions = exports.Operators = exports.OperatorType = void 0;
+const __1 = require("..");
 const core_1 = require("../../core");
-const Parser_1 = require("../../core/Parser");
 const managers_1 = require("../../managers");
 const Arg_1 = require("./Arg");
 const Code_1 = require("./Code");
@@ -63,6 +63,12 @@ exports.Conditions = {
     ">=": (lhs, rhs) => Code_1.Code.comparisonExpression([`Number(${lhs})`, false], [`Number(${rhs})`, false], ">="),
 };
 class TranspiledFunction {
+    static customDebug = (fn, ctx, output) => {
+        console.log(`[DEBUG] Function: \x1b[44;97m${fn}\x1b[0m -> \x1b[31m`, output, "\x1b[0m");
+    };
+    static setCustomDebug(fn) {
+        TranspiledFunction.customDebug = fn;
+    }
     data;
     fn;
     /** `let x = ...;` statements for args with `save: true`. Emit before the function's code. */
@@ -81,7 +87,7 @@ class TranspiledFunction {
         return this.data.fields?.[i] != null;
     }
     get display() {
-        return `${Parser_1.Parser.GlobalFunctionConfig.functionHead}${this.fn.name}${this.hasFields ? `${Parser_1.Parser.GlobalFunctionConfig.parentheses[0]}${this.data.fields?.map((f) => f.code).join(Parser_1.Parser.GlobalFunctionConfig.argSplitter)}${Parser_1.Parser.GlobalFunctionConfig.parentheses[1]}` : ""}`;
+        return this.data.node.raw;
     }
     /**
      * Resolves a single argument at the specified index.
@@ -147,7 +153,8 @@ class TranspiledFunction {
     async resolveArgs(ctx) {
         const defs = this.fn.data.args ?? [];
         const args = [];
-        if (!defs.length || (this.fn.data.brackets === false && !this.hasFields))
+        if (!defs.length ||
+            (this.fn.data.brackets === false && !this.hasFields))
             return this.unsafeSuccess(ctx, "void", args);
         for (let i = 0; i < defs.length; i++) {
             const def = defs[i];
@@ -180,35 +187,50 @@ class TranspiledFunction {
         ctx.scope.addFunction("successJSON", `(o) => { try { const parse = JSON.parse(o); return typeof parse == "object" && parse !== null ? parse : o; } catch { return o; } }`);
         return this.success(ctx, valueType ?? Arg_1.ArgType.Json, typeof value.json == "string"
             ? `f$${value.stringify ? "successStrJSON" : "successJSON"}(${value.json}, ${value.space}) `
-            : JSON.stringify(value.json, (key, val) => (typeof val === "bigint" ? val.toString() : val), value.space));
+            : JSON.stringify(value.json, (key, val) => typeof val === "bigint" ? val.toString() : val, value.space));
     }
     success(ctx, valueType, code = null) {
-        let out = this.isNegated()
-            ? "void"
-            : this.isCount()
-                ? Arg_1.ArgType.Number
-                : valueType;
-        let countCode = null, negatedCode = null;
-        if (this.isNegated()) {
-            negatedCode = this.fn.async
-                ? `await (async () => {${code}; return;})()`
-                : `(() => {${code}; return;})()`;
-        }
-        else if (this.isCount() &&
-            typeof this.countOperatorSplitter() === "string" &&
-            (valueType == Arg_1.ArgType.String ||
-                valueType == Arg_1.ArgType.Json ||
-                valueType == Arg_1.ArgType.Unknown)) {
-            countCode = `(() => f$countOperator(${code}, ${Code_1.Code.stringLiteral(this.countOperatorSplitter() ?? ",")}))()`;
-            ctx.scope.addFunction("countOperator", `(arg, sep) => { const count = (v) => Array.isArray(v) ? v.length : v.split(sep).length; return typeof arg == "function" ? () => { let v = arg(); return count(v); } : count(arg); }`);
-        }
-        let finalCode = negatedCode ?? countCode ?? code;
-        // Apply Type Caster operator ($&[type]) if present
-        const castType = this.castType();
-        if (castType !== undefined && !this.isNegated()) {
-            out = castType;
-            const casted = Transpiler_1.Transpiler.castToType(castType, finalCode, ctx);
-            finalCode = casted.code;
+        const isScope = this.fn.data.type === __1.FunctionType.Scope;
+        const wrap = (body) => this.fn.async || /\bawait\b/.test(body)
+            ? `(await (async () => { ${body} })())`
+            : `(() => { ${body} })()`;
+        let out = valueType;
+        let finalCode = code;
+        if (!isScope) {
+            if (this.isNegated()) {
+                out = "void";
+                if (!isScope)
+                    finalCode = wrap(`${finalCode}; return;`);
+            }
+            else if (this.isCount() &&
+                (valueType === Arg_1.ArgType.String ||
+                    valueType === Arg_1.ArgType.Json ||
+                    valueType === Arg_1.ArgType.Unknown)) {
+                const separator = Code_1.Code.stringLiteral(this.countOperatorSplitter() ?? ",");
+                out = Arg_1.ArgType.Number;
+                finalCode = `f$countOperator(${finalCode}, ${separator})`;
+                ctx.scope.addFunction("countOperator", `(arg, sep) => {
+      const count = (v) => {
+        if (v == null || v === "") return 0;
+        if (Array.isArray(v)) return v.length;
+        if (typeof v === "object") return Object.keys(v).length;
+        return String(v).split(sep).length;
+      };
+      return typeof arg === "function" ? () => count(arg()) : count(arg);
+    }`);
+            }
+            // Apply Type Caster operator ($&[type]) if present
+            const castType = this.castType();
+            if (castType !== undefined && !this.isNegated()) {
+                out = castType;
+                finalCode = Transpiler_1.Transpiler.castToType(castType, String(finalCode), ctx).code;
+            }
+            if (this.isDebug()) {
+                ctx.scope.addFunction("debugFn", TranspiledFunction.customDebug.toString());
+                const name = Code_1.Code.stringLiteral(this.display);
+                const context = Code_1.Code.reserved("context");
+                finalCode = wrap(`const out = ${finalCode}; f$debugFn(${name}, ${context}, out); return out;`);
+            }
         }
         return new Return_1.Return(Return_1.ReturnType.Success, out, finalCode, ctx);
     }
@@ -217,6 +239,9 @@ class TranspiledFunction {
     }
     return(ctx, valueType, value) {
         return new Return_1.Return(Return_1.ReturnType.Return, valueType, value, ctx);
+    }
+    isDebug() {
+        return !!this.data.node.operators.find((o) => o.type == core_1.FunctionOperator.Debug);
     }
     isNegated() {
         return !!this.data.node.operators.find((o) => o.type == core_1.FunctionOperator.Negate);

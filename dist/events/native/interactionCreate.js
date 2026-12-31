@@ -17,7 +17,8 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
             const ctx = new structure_1.Context({ scope: structure_1.Scope.globalScope() });
             try {
                 const transpiled = command.transpiled ??
-                    (await (command.transpiledPromise ?? Promise.resolve(null)));
+                    (await (command.transpiledPromise ??
+                        Promise.resolve(null)));
                 if (!transpiled)
                     return;
                 const result = (await transpiled.run({
@@ -42,13 +43,17 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                     else if (interaction.replied) {
                         await interaction.followUp({
                             ...messageOptions,
-                            ...(result.ephemeral ? { flags: "Ephemeral" } : {}),
+                            ...(result.ephemeral
+                                ? { flags: "Ephemeral" }
+                                : {}),
                         });
                     }
                     else {
                         await interaction.reply({
                             ...messageOptions,
-                            ...(result.ephemeral ? { flags: "Ephemeral" } : {}),
+                            ...(result.ephemeral
+                                ? { flags: "Ephemeral" }
+                                : {}),
                         });
                     }
                 }
@@ -71,7 +76,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                     else {
                         await interaction.reply({
                             content: `An error occurred: ${message}`,
-                            ...(ctx.ephemeral ? { flags: "Ephemeral" } : {}),
+                            ...(ctx.ephemeral
+                                ? { flags: "Ephemeral" }
+                                : {}),
                         });
                     }
                 }
@@ -83,7 +90,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
         }
         if (interaction.isMessageComponent()) {
             const customId = interaction.customId;
-            const args = interaction.isAnySelectMenu() ? interaction.values : [];
+            const args = interaction.isAnySelectMenu()
+                ? interaction.values
+                : [];
             const commands = this.commands
                 .get("interactionCreate")
                 .filter((command) => {
@@ -117,7 +126,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                         const { flags: _flags, ...messageOptions } = options;
                         await interaction.followUp({
                             ...messageOptions,
-                            ...(result.ephemeral ? { flags: "Ephemeral" } : {}),
+                            ...(result.ephemeral
+                                ? { flags: "Ephemeral" }
+                                : {}),
                         });
                     }
                 }
@@ -128,7 +139,9 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                         embeds: [
                             new discord_js_1.EmbedBuilder()
                                 .setColor(0xf4889a)
-                                .setDescription(error instanceof Error ? error.message : String(error))
+                                .setDescription(error instanceof Error
+                                ? error.message
+                                : String(error))
                                 .setTitle(`An error occurred while executing command "${command.name}"`),
                         ],
                     })

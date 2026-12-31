@@ -43,9 +43,11 @@ class Scope {
     }
     getVariableID(name, type) {
         if (type)
-            return name in this.variableIDs[type] ? this.variableIDs[type][name] : undefined;
+            return name in this.variableIDs[type]
+                ? this.variableIDs[type][name]
+                : undefined;
         // try finding in both (var > let)
-        return this.getVariableID(name, "var") ?? this.getVariableID(name, "let");
+        return (this.getVariableID(name, "var") ?? this.getVariableID(name, "let"));
     }
     getVariableType(name) {
         if (name in this.variableIDs.var)

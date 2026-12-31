@@ -113,7 +113,9 @@ function fixMinifiedCode(code, fixAgain = true) {
         fixedCode = fixedCode.replace(patch.match, (match, ...args) => {
             const position = args.at(-3);
             const groups = args.at(-1);
-            if (typeof position !== "number" || !groups || typeof groups !== "object")
+            if (typeof position !== "number" ||
+                !groups ||
+                typeof groups !== "object")
                 throw new TypeError("Minifier patch regex must define named capture groups");
             if (patch.onlyIf && !patch.onlyIf(match, groups)) {
                 return match;
@@ -124,7 +126,9 @@ function fixMinifiedCode(code, fixAgain = true) {
             return patch.replacement(match, groups);
         });
     }
-    return fixAgain && fixedCode !== code ? fixMinifiedCode(fixedCode, false) : fixedCode;
+    return fixAgain && fixedCode !== code
+        ? fixMinifiedCode(fixedCode, false)
+        : fixedCode;
 }
 function minifyCtxContents(code) {
     const contentMarker = structure_1.Code.contextContent._;

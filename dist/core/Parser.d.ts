@@ -9,6 +9,8 @@ export interface ISimplifiedFunctionDefination {
     params?: boolean;
 }
 export declare enum FunctionOperator {
+    /** Debugs the function: $?[...] */
+    Debug = "debug",
     /** Disables the output of the function */
     Negate = "negate",
     /** Disables errors for the function */
