@@ -45,7 +45,7 @@ exports.ImportedDiscordFunctions = {
         const message = await send(interaction, container.content);
         if (message)
             ctx.interactionResponseSent = true;
-        return returnMessageID ? message?.id ?? null : null;
+        return returnMessageID ? (message?.id ?? null) : null;
     },
     interactionUpdate: async (ctx, interaction, content) => {
         if (!interaction)
@@ -66,11 +66,10 @@ exports.ImportedDiscordFunctions = {
     findChannelByID: (client, idOrChannel) => {
         if (!idOrChannel)
             return null;
-        return (client.channels.cache.get(typeof idOrChannel === "string" ? idOrChannel : idOrChannel.id) ||
-            null);
+        return (client.channels.cache.get(typeof idOrChannel === "string" ? idOrChannel : idOrChannel.id) || null);
     },
     findUserByID: (client, idOrUser) => {
-        return client.users.cache.get(typeof idOrUser === "string" ? idOrUser : idOrUser.id) || null;
+        return (client.users.cache.get(typeof idOrUser === "string" ? idOrUser : idOrUser.id) || null);
     },
     findGuildByID: (client, idOrGuild) => {
         return (client.guilds.cache.get(typeof idOrGuild === "string" ? idOrGuild : idOrGuild.id) || null);

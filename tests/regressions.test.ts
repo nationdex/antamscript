@@ -642,6 +642,45 @@ describe("runtime regressions", () => {
     assert.equal(await execute("$if[false;wrong;$let[p;15]$get[p]]"), "15");
   });
 
+  it("stops execution when onlyIf fails and runs its optional failure code", async () => {
+    const context = new Context({ scope: Scope.globalScope() });
+    const result = await Transpiler.transpile(
+      "$onlyIf[false;$ephemeral]$return[continued]",
+    );
+
+    await result.run({ ctx: context });
+
+    assert.equal(context.ephemeral, true);
+    assert.equal(context.returned(), undefined);
+  });
+
+  it("continues execution when onlyIf succeeds", async () => {
+    const context = new Context({ scope: Scope.globalScope() });
+    const result = await Transpiler.transpile("$onlyIf[true]$return[continued]");
+
+    await result.run({ ctx: context });
+
+    assert.equal(context.returned(), "continued");
+  });
+
+  it("returns the active interaction custom ID or an empty string when unavailable", async () => {
+    const result = await Transpiler.transpile("$customID", {
+      terminator: "$ctx.content",
+    });
+
+    assert.equal(
+      await result.run({
+        ctx: new Context({ scope: Scope.globalScope() }),
+        discord: { interaction: { customId: "vote_yes" } } as never,
+      }),
+      "vote_yes",
+    );
+    assert.equal(
+      await result.run({ ctx: new Context({ scope: Scope.globalScope() }) }),
+      "",
+    );
+  });
+
   it("returns the selected value from the non-scope ternary function", async () => {
     assert.equal(await execute("$ternary[true;yes;no]"), "yes");
     assert.equal(await execute("$ternary[false;$add[2;3];no]"), "no");

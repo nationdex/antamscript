@@ -34,7 +34,8 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
                 }));
                 const options = (0, Container_1.getDiscordContainerMessageOptions)(result.discordContainer, result.content);
                 const { flags: _flags, ...messageOptions } = options;
-                if (!result.interactionResponseSent && (0, Container_1.hasDiscordContainerMessage)(options)) {
+                if (!result.interactionResponseSent &&
+                    (0, Container_1.hasDiscordContainerMessage)(options)) {
                     if (interaction.deferred) {
                         await interaction.editReply(messageOptions);
                     }
@@ -84,27 +85,24 @@ exports.default = new DiscordEventHandler_1.DiscordEventHandler({
             return;
         const rawName = interaction.customId;
         const args = interaction.isAnySelectMenu() ? interaction.values : [];
-        const commands = this.commands.get("interactionCreate").filter((command) => {
+        const commands = this.commands
+            .get("interactionCreate")
+            .filter((command) => {
             const allowBots = command.data.allowBots ?? this.options.allowBots ?? false;
             if (interaction.user.bot && !allowBots)
                 return false;
             const ignoreCase = command.data.nameCaseInsensitive !== false;
             const name = ignoreCase ? rawName?.toLowerCase() : rawName;
-            const commandName = ignoreCase ? command.name?.toLowerCase() : command.name;
+            const commandName = ignoreCase
+                ? command.name?.toLowerCase()
+                : command.name;
             const aliases = ignoreCase
                 ? command.data.aliases?.map((alias) => alias.toLowerCase())
                 : command.data.aliases;
-            return !command.name || commandName === name || !!aliases?.includes(name ?? "");
+            return (!command.name ||
+                commandName === name ||
+                !!aliases?.includes(name ?? ""));
         });
-        try {
-            if (!interaction.deferred && !interaction.replied) {
-                await interaction.deferUpdate();
-            }
-        }
-        catch (error) {
-            console.error(error);
-            return;
-        }
         for (const command of commands) {
             const ctx = new structure_1.Context({ scope: structure_1.Scope.globalScope() });
             const transpiled = command.transpiled;

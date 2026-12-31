@@ -11,7 +11,8 @@ import type { AntamClient } from "../core";
 import type { Context } from "../structure";
 import type { Sendable } from "./typings";
 
-type ImportedFunction = (typeof ImportedDiscordFunctions)[keyof typeof ImportedDiscordFunctions];
+type ImportedFunction =
+  (typeof ImportedDiscordFunctions)[keyof typeof ImportedDiscordFunctions];
 export type InteractionResponseContext =
   | CommandInteraction
   | MessageComponentInteraction;
@@ -31,9 +32,12 @@ export const ImportedDiscordFunctions = {
     ctx: Context,
     interaction: InteractionResponseContext | undefined,
   ) => {
-    if (!interaction) return ctx.customError("$deferUpdate requires an interaction.");
+    if (!interaction)
+      return ctx.customError("$deferUpdate requires an interaction.");
     if (!("deferUpdate" in interaction)) {
-      return ctx.customError("$deferUpdate can only be used with a message component.");
+      return ctx.customError(
+        "$deferUpdate can only be used with a message component.",
+      );
     }
     if (interaction.deferred || interaction.replied) return;
     await interaction.deferUpdate();
@@ -44,7 +48,8 @@ export const ImportedDiscordFunctions = {
     content: string,
     returnMessageID: boolean,
   ) => {
-    if (!interaction) return ctx.customError("$interactionReply requires an interaction.");
+    if (!interaction)
+      return ctx.customError("$interactionReply requires an interaction.");
     const replyOptions = ctx.ephemeral
       ? { content, flags: "Ephemeral" as const }
       : { content };
@@ -61,7 +66,8 @@ export const ImportedDiscordFunctions = {
     content: string | undefined,
     returnMessageID: boolean,
   ) => {
-    if (!interaction) return ctx.customError("$interactionFollowUp requires an interaction.");
+    if (!interaction)
+      return ctx.customError("$interactionFollowUp requires an interaction.");
     const container = (ctx.discordContainer ??= {});
     container.followUp = true;
     container.ephemeral = ctx.ephemeral;
@@ -73,41 +79,57 @@ export const ImportedDiscordFunctions = {
     ) => Promise<Message | null>;
     const message = await send(interaction, container.content);
     if (message) ctx.interactionResponseSent = true;
-    return returnMessageID ? message?.id ?? null : null;
+    return returnMessageID ? (message?.id ?? null) : null;
   },
   interactionUpdate: async (
     ctx: Context,
     interaction: InteractionResponseContext | undefined,
     content: string,
   ) => {
-    if (!interaction) return ctx.customError("$interactionUpdate requires an interaction.");
+    if (!interaction)
+      return ctx.customError("$interactionUpdate requires an interaction.");
     if (!interaction.isMessageComponent()) {
-      return ctx.customError("$interactionUpdate can only be used with a message component.");
+      return ctx.customError(
+        "$interactionUpdate can only be used with a message component.",
+      );
     }
     if (interaction.deferred || interaction.replied) {
       await interaction.editReply(content);
     } else if ("update" in interaction) {
       await interaction.update({ content });
     } else {
-      return ctx.customError("$interactionUpdate is unavailable for this component interaction.");
+      return ctx.customError(
+        "$interactionUpdate is unavailable for this component interaction.",
+      );
     }
   },
   findChannelByID: (client: AntamClient, idOrChannel: string | Channel) => {
     if (!idOrChannel) return null;
     return (
-      client.channels.cache.get(typeof idOrChannel === "string" ? idOrChannel : idOrChannel.id) ||
-      null
+      client.channels.cache.get(
+        typeof idOrChannel === "string" ? idOrChannel : idOrChannel.id,
+      ) || null
     );
   },
   findUserByID: (client: AntamClient, idOrUser: string | User) => {
-    return client.users.cache.get(typeof idOrUser === "string" ? idOrUser : idOrUser.id) || null;
+    return (
+      client.users.cache.get(
+        typeof idOrUser === "string" ? idOrUser : idOrUser.id,
+      ) || null
+    );
   },
   findGuildByID: (client: AntamClient, idOrGuild: string | Guild) => {
     return (
-      client.guilds.cache.get(typeof idOrGuild === "string" ? idOrGuild : idOrGuild.id) || null
+      client.guilds.cache.get(
+        typeof idOrGuild === "string" ? idOrGuild : idOrGuild.id,
+      ) || null
     );
   },
-  findMessageByID: (client: AntamClient, channel: Channel, idOrMessage: string | Message) => {
+  findMessageByID: (
+    client: AntamClient,
+    channel: Channel,
+    idOrMessage: string | Message,
+  ) => {
     return channel && channel.isTextBased()
       ? channel.messages.cache.get(
           typeof idOrMessage === "string" ? idOrMessage : idOrMessage.id,
@@ -124,7 +146,10 @@ export const ImportedDiscordFunctions = {
     return channel.messages.fetch(idOrMessage);
   },
 
-  findChannel: (client: AntamClient, predicate: (channel: Channel) => boolean) => {
+  findChannel: (
+    client: AntamClient,
+    predicate: (channel: Channel) => boolean,
+  ) => {
     return client.channels.cache.find(predicate) || null;
   },
   findUser: (client: AntamClient, predicate: (user: User) => boolean) => {
@@ -160,7 +185,11 @@ export const ImportedDiscordFunctions = {
     return "user" in value ? value.user : value;
   },
 
-  snowflake: (client: AntamClient, snowflake: string, parseAs: "channel" | "user" | "guild") => {
+  snowflake: (
+    client: AntamClient,
+    snowflake: string,
+    parseAs: "channel" | "user" | "guild",
+  ) => {
     switch (parseAs) {
       case "channel":
         return client.channels.cache.get(snowflake) || null;
@@ -202,7 +231,9 @@ export const ImportedDiscordFunctions = {
   },
 } as const;
 
-export function getDiscordImportedFunctions(...names: (keyof typeof ImportedDiscordFunctions)[]) {
+export function getDiscordImportedFunctions(
+  ...names: (keyof typeof ImportedDiscordFunctions)[]
+) {
   const functions: [string, ImportedFunction][] = [];
   for (const name of names) {
     if (name in ImportedDiscordFunctions) {
@@ -212,5 +243,6 @@ export function getDiscordImportedFunctions(...names: (keyof typeof ImportedDisc
   return functions;
 }
 
-export type GetDiscordImportedFunctionType<Name extends keyof typeof ImportedDiscordFunctions> =
-  (typeof ImportedDiscordFunctions)[Name];
+export type GetDiscordImportedFunctionType<
+  Name extends keyof typeof ImportedDiscordFunctions,
+> = (typeof ImportedDiscordFunctions)[Name];

@@ -42,7 +42,10 @@ export default new DiscordEventHandler({
           result.content,
         );
         const { flags: _flags, ...messageOptions } = options;
-        if (!result.interactionResponseSent && hasDiscordContainerMessage(options)) {
+        if (
+          !result.interactionResponseSent &&
+          hasDiscordContainerMessage(options)
+        ) {
           if (interaction.deferred) {
             await interaction.editReply(messageOptions);
           } else if (interaction.replied) {
@@ -66,7 +69,10 @@ export default new DiscordEventHandler({
           );
         }
       } catch (error) {
-        console.error(`Application command "${interaction.commandName}" failed:`, error);
+        console.error(
+          `Application command "${interaction.commandName}" failed:`,
+          error,
+        );
         const message = error instanceof Error ? error.message : String(error);
         try {
           if (interaction.deferred) {
@@ -93,34 +99,36 @@ export default new DiscordEventHandler({
 
     const rawName = interaction.customId;
     const args = interaction.isAnySelectMenu() ? interaction.values : [];
-    const commands = this.commands.get("interactionCreate").filter((command) => {
-      const allowBots = command.data.allowBots ?? this.options.allowBots ?? false;
-      if (interaction.user.bot && !allowBots) return false;
+    const commands = this.commands
+      .get("interactionCreate")
+      .filter((command) => {
+        const allowBots =
+          command.data.allowBots ?? this.options.allowBots ?? false;
+        if (interaction.user.bot && !allowBots) return false;
 
-      const ignoreCase = command.data.nameCaseInsensitive !== false;
-      const name = ignoreCase ? rawName?.toLowerCase() : rawName;
-      const commandName = ignoreCase ? command.name?.toLowerCase() : command.name;
-      const aliases = ignoreCase
-        ? command.data.aliases?.map((alias) => alias.toLowerCase())
-        : command.data.aliases;
+        const ignoreCase = command.data.nameCaseInsensitive !== false;
+        const name = ignoreCase ? rawName?.toLowerCase() : rawName;
+        const commandName = ignoreCase
+          ? command.name?.toLowerCase()
+          : command.name;
+        const aliases = ignoreCase
+          ? command.data.aliases?.map((alias) => alias.toLowerCase())
+          : command.data.aliases;
 
-      return !command.name || commandName === name || !!aliases?.includes(name ?? "");
-    });
-
-    try {
-      if (!interaction.deferred && !interaction.replied) {
-        await interaction.deferUpdate();
-      }
-    } catch (error) {
-      console.error(error);
-      return;
-    }
+        return (
+          !command.name ||
+          commandName === name ||
+          !!aliases?.includes(name ?? "")
+        );
+      });
 
     for (const command of commands) {
       const ctx = new Context({ scope: Scope.globalScope() });
       const transpiled = command.transpiled;
       if (!transpiled) {
-        console.error(`Command ${command.name} has not been transpiled. Skipping execution.`);
+        console.error(
+          `Command ${command.name} has not been transpiled. Skipping execution.`,
+        );
         continue;
       }
 
@@ -138,7 +146,10 @@ export default new DiscordEventHandler({
             args,
           },
         })) as Context;
-        const options = getDiscordContainerMessageOptions(result.discordContainer, result.content);
+        const options = getDiscordContainerMessageOptions(
+          result.discordContainer,
+          result.content,
+        );
 
         if (
           !result.interactionResponseSent &&
@@ -157,8 +168,12 @@ export default new DiscordEventHandler({
             embeds: [
               new EmbedBuilder()
                 .setColor(0xf4889a)
-                .setDescription(error instanceof Error ? error.message : String(error))
-                .setTitle(`An error occurred while executing command "${command.name}"`),
+                .setDescription(
+                  error instanceof Error ? error.message : String(error),
+                )
+                .setTitle(
+                  `An error occurred while executing command "${command.name}"`,
+                ),
             ],
           })
           .catch((replyError) =>
